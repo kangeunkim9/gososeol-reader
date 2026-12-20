@@ -103,6 +103,8 @@ details{color:var(--muted);font-size:.86rem} details p{max-width:70ch}
 .choose h3{margin:0 0 10px} .choose .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .choose .opt{border:1px solid var(--line,#ccc);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start} .choose .opt.rec{border:2px solid var(--accent)}
 .choose ul{margin:0;padding-left:18px} .choose p{margin:0} .choose .tag{font-size:.75rem;border:1px solid var(--line,#ccc);border-radius:4px;padding:1px 6px;margin-left:4px;font-weight:500} .choose .tag.paid{border-color:#c77d00;color:#a35f00}
+.choose .optd{display:grid;align-content:start;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:.9rem} .choose .optd dt{font-weight:600;color:var(--ink);white-space:nowrap} .choose .optd dd{margin:0;color:var(--muted)} .choose .optd dd b{color:var(--ink)}
+.choose .opt{grid-template-rows:auto 1fr auto} .choose .opt>button{align-self:end}
 .choose .err{color:var(--del,#b3261e)}
 .choose .keyrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center} .choose .keyrow input[type=password]{flex:1 1 220px}
 #work.choosing>:not(#choose){display:none!important}
@@ -176,14 +178,23 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
     <div class="opts">
       <div class="opt">
         <b>판독기 사전으로만 달기 <span class="tag">무료</span></b>
-        <p>키가 없어도 되고 본문이 밖으로 나가지 않아요. 사전에 있는 지명·관직·성어만 미리 달아서 깔끔하지만, <b>작품에만 나오는 지명이나 고사는 잘 못 잡아요.</b></p>
+        <dl class="optd">
+          <dt>판독기 사전</dt><dd>장서각 원문 텍스트와 21세기 세종계획 역사 말뭉치에서 사람이 한자를 단 약 16만 곳을 모아 만든 사전이에요. 성어는 libhangul·우리말샘 사전을 더했어요.</dd>
+          <dt>하는 일</dt><dd>사전에 있는 지명·관직·성어는 미리 달고(<b>초록</b>), 다른 한자어는 후보로만 보여요(<b>파란 점선</b>). 눌러서 후보 가운데 고르면 돼요.</dd>
+          <dt>좋은 점</dt><dd>키도 돈도 필요 없고, 본문이 밖으로 나가지 않아요. 바로 끝나요.</dd>
+          <dt>아쉬운 점</dt><dd>문맥을 보지 않아서 소리가 같은 한자어는 어느 쪽이 맞는지 가리지 못해요. 작품에만 나오는 지명이나 고사도 잘 못 잡아요.</dd>
+        </dl>
         <button type="button" id="chDict">사전으로만 달기</button>
       </div>
       <div class="opt">
         <b>LLM으로 달기 <span class="tag paid">유료</span></b>
-        <ul><li><b>맞는 한자를 후보 맨 앞에 올려 줘요.</b> 판독기 사전이 낸 후보 목록을 본문과 함께 LLM에게 보내, 문맥에 맞고 병기 기준에 드는 한자를 그 안에서만 고르게 해요. 고른 것은 <b>파란 밑줄</b>로 보이고, 누르면 고른 한자가 맨 앞에 있어요. 사전에 없는 한자를 지어내지 않아요.</li>
-          <li>단 뒤에 <i>관직명은 모두 달아 줘</i>, <i>지명은 빼 줘</i>처럼 <b>고칠 내용을 문장으로</b> 쓸 수 있어요.</li></ul>
-        <small><b>유료예요.</b> 내 LLM API 키(DeepSeek 또는 Claude)가 필요하고, 쓴 만큼 사용료가 내 키 계정에 붙어요(DeepSeek이 더 싸요). 키 계정에 먼저 돈을 충전해야 써져요. 띄어 쓴 본문이 고른 회사로 보내지고, 키는 이 브라우저에만 둬요.</small>
+        <dl class="optd">
+          <dt>LLM</dt><dd>ChatGPT 같은 대형 언어 모델이에요. 여기서는 DeepSeek이나 Claude를 내 API 키(쓴 만큼 돈을 내는 이용 열쇠)로 불러 써요.</dd>
+          <dt>하는 일</dt><dd>판독기 사전이 낸 후보 목록을 본문과 함께 LLM에게 보내, 문맥에 맞고 병기 기준에 드는 한자를 <b>그 목록 안에서만</b> 고르게 해요. 고른 것은 <b>파란 밑줄</b>로 보여요.</dd>
+          <dt>좋은 점</dt><dd>문맥을 보고 소리가 같은 한자어를 가려요. 단 뒤에 <i>관직명은 모두 달아 줘</i>처럼 고칠 내용을 문장으로 쓸 수 있어요.</dd>
+          <dt>아쉬운 점</dt><dd>키를 받고 미리 충전해야 해요. 띄어 쓴 본문이 고른 회사로 보내져요(키는 이 브라우저에만 둬요).</dd>
+          <dt>비용(어림)</dt><dd>100면에 DeepSeek 약 0.1~0.2달러, Claude(Haiku 5.5) 약 0.05~0.1달러예요. 몇 달러만 충전해 두면 수천 면을 달 수 있어요. 2026년 12월 값 기준이고, 회사가 값을 바꿀 수 있어요.</dd>
+        </dl>
         <div class="keyrow" id="chKeyRow" hidden><select id="chProv" aria-label="LLM 회사"><option value="deepseek">DeepSeek</option><option value="anthropic">Claude (Anthropic)</option></select><input id="chKey" type="password" placeholder="API 키" autocomplete="off" aria-label="API 키">
           <label><input type="checkbox" id="chKeep" checked> 이 브라우저에 기억</label>
           <button type="button" class="pri" id="chGo">시작</button>

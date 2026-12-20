@@ -380,6 +380,11 @@ body.work .intake .opts{margin-top:0}
 button,.btn{border-radius:8px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .stepbar{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface)}
+/* 한 면씩 읽기 막대의 한자 병기: '한자 병기' 글씨는 빼고(단추 이름과 겹침), 면 고르기와 단추를 '다음 면으로' 단추와 같은 높이로 (12월 20일) */
+.stepbar .hjrow .hjlab{display:none}
+.stepbar .hjrow{gap:8px}
+.stepbar .stepbtns button,.stepbar .hjrow button{min-height:40px;padding:0 18px;font-size:.95rem}
+.stepbar .hjrow .seg label{min-height:34px;padding:0 14px;font-size:.92rem}
 .about{border-top:1px solid var(--line)}
 </style>
 
@@ -411,7 +416,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="3" width="20" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v16M17 9v16M22 9v16" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2.5"/></svg>
       <span>
         <span class="big">PDF나 면 사진을 여기에 놓으세요</span><br>
-        <span class="sub">위키미디어 공용·국립중앙도서관 원문 PDF, JPG, PNG · Colab 판독 결과(.json)는 PDF와 같이 넣으세요</span><br>
+        <span class="sub">PDF, JPG, PNG 파일</span><br>
         <span class="file" id="fname"></span>
       </span>
       <span class="pick" aria-hidden="true">파일 고르기</span>
