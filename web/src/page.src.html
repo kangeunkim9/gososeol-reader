@@ -1951,13 +1951,16 @@ function spacedSection(P){
 
 // 판독문 접기(이 브라우저에 기억, 처음에는 접어 둠)
 (()=>{ let f=true; try { const v=localStorage.getItem('lineFold'); if (v!=null) f=v==='1'; } catch(e){}
-  const set=on=>{ $('bench').classList.toggle('fold',on); const b=$('foldBtn'); b.textContent=on?'판독문 펴기':'판독문 접기'; b.setAttribute('aria-pressed',String(on)); try { localStorage.setItem('lineFold',on?'1':'0'); } catch(e){} };
+  const set=on=>{ $('bench').classList.toggle('fold',on); const b=$('foldBtn'); b.textContent=on?'판독문 펴기':'판독문 접기'; b.setAttribute('aria-pressed',String(on)); try { localStorage.setItem('lineFold',on?'1':'0'); } catch(e){} placeOldk(); };
   set(f); $('foldBtn').onclick=()=>set(!$('bench').classList.contains('fold')); })();
 
-// 옛한글 자판 도움말: 띄어쓴 글이 있으면 그 칸 맨 위에(주로 거기서 고치므로), 없으면 판독문 칸에 둔다
-function placeOldk(){ const k=$('oldk'), sp=$('spPanel');
-  if (!sp.hidden){ if (k.parentNode!==sp) sp.prepend(k); k.hidden=false; }   // 처음부터 보여 둔다: 글을 누를 때 나타나면 글이 아래로 밀린다
-  else if (k.parentNode!==$('textPanel')) $('textPanel').insertBefore(k, $('kbd')); }
+// 옛한글 자판 도움말: 판독문을 펴 두었으면 판독문 칸 맨 위에(판독문이 조금 내려와 원문 사진과 눈높이가 맞음. 이용자 의견, 12월 20일),
+// 판독문을 접었으면 띄어쓴 글 칸 맨 위에 둔다. 어느 쪽이든 처음부터 보여 둔다(글을 누를 때 나타나면 글이 아래로 밀림)
+function placeOldk(){ const k=$('oldk'), sp=$('spPanel'), tp=$('textPanel');
+  const inSp = !sp.hidden && $('bench').classList.contains('fold');
+  if (inSp){ if (k.parentNode!==sp) sp.prepend(k); }
+  else if (k.parentNode!==tp) tp.insertBefore(k, $('kbd'));
+  if (!sp.hidden || inSp) k.hidden=false; }
 new MutationObserver(placeOldk).observe($('spPanel'), {attributes:true, attributeFilter:['hidden']});
 
 // 면 넘기기 단축키: Ctrl+← 앞 면, Ctrl+→ 뒤 면(옮기기만, 화면 안내에는 적지 않음),
