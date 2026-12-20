@@ -4,7 +4,7 @@
 #   LS_N=0; exec(requests.get(RAW + 'training/probes/llm_hanja_select_probe.py').text)   # 0이면 전부, 숫자면 그만큼 조각만(빨리 보기)
 #   LS_MODE='wide'(넉넉히 달기) 또는 'pick'(판독기 사전 후보 목록 안에서만 고르기), LS_ONLY=['deepseek'] 처럼 모델 고르기
 # 키: Colab 보안 비밀 DEEPSEEK_KEY, ANTHROPIC_KEY(또는 CLAUDE_KEY), GEMINI_KEY 가운데 있는 것만 잰다. 코드·저장소에 키를 넣지 않는다.
-#   모델 이름 바꾸기: LS_DEEPSEEK(기본 deepseek-chat), LS_CLAUDE(기본 claude-sonnet-5-5), LS_GEMINI(기본 gemini-3.6-flash)
+#   모델 이름 바꾸기: LS_DEEPSEEK(기본 deepseek-chat), LS_CLAUDE(기본 claude-sonnet-5-5), LS_GEMINI(기본 gemini-3.6-flash). 바꿀 때는 LS_TAG도 붙인다(답 모음 파일을 따로 씀)
 # 정답: 드라이브 5_한자_병기/유이양문록_권11_한자병기_정답/*_작업_<n>_한자병기_정답.txt (표기(漢字) 꼴). 저장소에 넣지 않는다.
 #   작업_1은 병기 예(LLM에게 보여 줌)로만 쓰고, 작업_2부터 시험으로 쓴다(예와 시험이 겹치지 않게).
 # 채점: 한글 글자(공백·문장부호 빼고)의 끝 자리·길이·한자가 모두 같으면 맞음. 같은 말은 파일에서 처음 나올 때만 센다(정답 규칙과 같음).
@@ -178,7 +178,7 @@ nospace = lambda s: re.sub(r'\s', '', s)
 os.makedirs(LOGD, exist_ok=True)
 RES = {}
 for nm, fn in MODELS:
-    cpath = f'{LOGD}/llm_hanja_select_cache_{nm}' + ('' if LS_MODE == 'free' else '_' + LS_MODE) + '.json'
+    cpath = f'{LOGD}/llm_hanja_select_cache_{nm}' + ('' if LS_MODE == 'free' else '_' + LS_MODE) + globals().get('LS_TAG', '') + '.json'   # LS_TAG: 모델을 바꿔 잴 때 앞 답을 다시 쓰지 않게(예 '_haiku55')
     cache = json.load(open(cpath, encoding='utf-8')) if os.path.exists(cpath) else {}
     def ask(ch):
         if ch in cache: return cache[ch]
