@@ -129,7 +129,8 @@ def messages(chunk):
 
 def call_deepseek(msgs):
     r = requests.post('https://api.deepseek.com/chat/completions', timeout=180, headers={'Authorization': 'Bearer ' + KEYS['deepseek']},
-                      json={'model': globals().get('LS_DEEPSEEK', 'deepseek-chat'), 'messages': [{'role': 'system', 'content': SYS}] + msgs, 'temperature': 0, 'max_tokens': 12000})
+                      json={'model': globals().get('LS_DEEPSEEK', 'deepseek-chat'), 'messages': [{'role': 'system', 'content': SYS}] + msgs, 'temperature': 0, 'max_tokens': 12000,
+                            'thinking': {'type': 'disabled'}})   # 사이트처럼 생각 모드를 끈다. 켜면(flash 기본) 생각에 글자 수를 다 써서 답이 끊기거나 빈다(12월 21일)
     r.raise_for_status(); return r.json()['choices'][0]['message']['content']
 def call_claude(msgs):
     r = requests.post('https://api.anthropic.com/v1/messages', timeout=180,
