@@ -48,8 +48,8 @@ h2{font:600 1rem/1.3 var(--f-ui);margin:0}
 .report h2{font-size:1.05rem;margin:0 0 6px}
 .report p{font-size:.88rem;color:var(--muted);max-width:80ch;margin:0 0 8px}
 .report textarea{width:100%;font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
-.reportbtn{align-self:center;font-size:.85rem;min-height:32px;padding:4px 12px}
-.aboutbtn{margin-left:auto;align-self:center;font-size:.85rem;min-height:32px;padding:4px 12px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-decoration:none}
+.reportbtn{align-self:center;font-size:.9rem;min-height:38px;padding:6px 14px}
+.aboutbtn{margin-left:8px;align-self:center;font-size:.9rem;min-height:38px;padding:6px 14px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-decoration:none}
 .aboutbtn:hover{border-color:var(--accent);color:var(--accent)}
 .about .aboutlink{grid-column:1/-1;max-width:none;margin:0} .about .aboutlink a{color:var(--accent);font-weight:600}
 .reportrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
@@ -228,6 +228,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .lines li.removed .no{color:var(--warn)}
 .lines li.removed .no::after{content:"·뺌";font-size:.68rem;margin-left:1px}
 .oldk .imesw{display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;margin-right:6px}
+.oldk .imeHelpBtn{font:500 .8rem var(--f-ui);min-height:28px;padding:2px 10px}
 .oldk .imesw input{width:18px;height:18px;accent-color:var(--accent)}
 .oldk .help kbd{font-family:var(--f-mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--bg)}
 .trainbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--accent-soft)}
@@ -308,8 +309,9 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 .stepbar .hjrow{justify-content:flex-end}
 .foot>.hjrow{flex-basis:auto;max-width:min(470px,100%);margin-left:auto;border-top:0;padding-top:0;justify-content:flex-end} .foot>.hjrow small{text-align:right}   /* 저장 단추 줄 오른쪽 끝 */
 .foot>.br{flex-basis:100%;height:0}
+.foot .hjrow .seg label{min-height:38px;padding:8px 14px;font-size:.9rem} .foot .hjrow .hjlab{font-size:.9rem}
 .stepbar .hjrow small{display:none}
-.stepbar .hjrow .seg label{padding:4px 10px}
+.stepbar .hjrow .seg label{padding:8px 12px}
 /* 넓은 화면: '한 면씩 읽기' 막대를 두 줄로 얇게. 왼쪽 안내·단축키 | 가운데 두 선택 칸 | 오른쪽 단추·한자 병기 */
 @media (min-width:1000px){
   .stepbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"txt opts btns" "hint opts hj";gap:2px 18px;padding:6px 12px;align-items:center}
@@ -319,7 +321,7 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
   .stepbar .stepbtns{grid-area:btns;justify-content:flex-end;flex-wrap:nowrap}
   .stepbar .stepbtns button{min-height:32px;padding:3px 12px;font-size:.88rem}
   .stepbar .hjrow{grid-area:hj;border-top:0;padding-top:0;flex-wrap:nowrap;font-size:.85rem}
-  .stepbar .hjrow button,.stepbar .hjrow .seg label{min-height:28px;padding:2px 10px;font-size:.85rem}
+  .stepbar .hjrow button,.stepbar .hjrow .seg label{min-height:32px;padding:3px 12px;font-size:.88rem}   /* 왼쪽 단추들과 같은 크기 */
 }
 .splines li .tx:focus,.splines li .tx[contenteditable=true]:focus{border-color:var(--accent)}
 .credit{display:grid;grid-template-columns:auto 1fr;gap:3px 14px} .credit .k{color:var(--ink);font-weight:600;white-space:nowrap}
@@ -409,8 +411,8 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
         <button id="copyPage">이 면 복사</button>
       </div>
       <div class="oldk" id="oldk" hidden aria-label="옛한글 입력">
-        <label class="imesw"><input type="checkbox" id="imeOn" checked> 옛한글 자판</label>
-        <p class="help" id="imeHelp">
+        <label class="imesw"><input type="checkbox" id="imeOn" checked> 옛한글 자판</label><button type="button" class="imeHelpBtn" id="imeHelpBtn" aria-expanded="false" aria-controls="imeHelp">치는 법 ▾</button>
+        <p class="help" id="imeHelp" hidden>
           <span class="kk"><b>ㆍ</b> 아래아 <kbd>ㅏ</kbd> 두 번</span>
           <span class="kk"><b>ㆌ ㆉ</b> 옛 겹모음 <kbd>ㅠ</kbd>·<kbd>ㅛ</kbd> 다음 <kbd>ㅣ</kbd>처럼 차례로</span>
           <span class="kk"><b>ㅺ</b> 겹자음 <kbd>ㅅ</kbd> 다음 <kbd>ㄱ</kbd></span>
@@ -1628,7 +1630,7 @@ function kbdKeydown(e){
 }
 function imeToggle(on){
   IME.on=on; imeCommit(); try{ localStorage.setItem('oldIME',on?'1':'0'); }catch(e){}
-  $('imeOn').checked=on; $('imeHelp').hidden=!on;
+  $('imeOn').checked=on; imeHelpSync(on);
   if (ED.tx && document.activeElement===$('kbd')) $('kbd').blur();
   ED.tx=null; if (typeof renderCurrent==='function' && state.pages.length) renderCurrent();
 }
@@ -1659,7 +1661,7 @@ function bindLine(tx){
   }
 }
 
-setupKbd(); $('imeOn').addEventListener('change',e=>imeToggle(e.target.checked)); $('imeOn').checked=IME.on; $('imeHelp').hidden=!IME.on;
+setupKbd(); $('imeOn').addEventListener('change',e=>imeToggle(e.target.checked)); $('imeOn').checked=IME.on; imeHelpSync(IME.on);
 function select(k, scroll){
   active=k;
   const ck=colOf(state.pages[state.cur], k); document.querySelectorAll('.facs rect').forEach(r=>r.classList.toggle('on', +r.dataset.k===ck));
@@ -1945,6 +1947,10 @@ function spacedSection(P){
   const set=on=>{ $('bench').classList.toggle('fold',on); const b=$('foldBtn'); b.textContent=on?'판독문 펴기':'판독문 접기'; b.setAttribute('aria-pressed',String(on)); try { localStorage.setItem('lineFold',on?'1':'0'); } catch(e){} placeOldk(); };
   set(f); $('foldBtn').onclick=()=>set(!$('bench').classList.contains('fold')); })();
 
+// 자판 치는 법은 접어 두고, 누르면 편다(이 브라우저에 기억). 저장소 주인 요청, 12월 20일
+function imeHelpSync(imeOn){ const b=$('imeHelpBtn'); b.hidden=!imeOn; let open=false; try { open=localStorage.getItem('imeHelpOpen')==='1'; } catch(e){} $('imeHelp').hidden=!(imeOn && open); }
+(()=>{ const b=$('imeHelpBtn'), h=$('imeHelp'); const set=on=>{ h.hidden=!on; b.setAttribute('aria-expanded',String(on)); b.textContent=on?'치는 법 ▴':'치는 법 ▾'; try { localStorage.setItem('imeHelpOpen',on?'1':'0'); } catch(e){} };
+  let on=false; try { on=localStorage.getItem('imeHelpOpen')==='1'; } catch(e){} set(on); b.onclick=()=>set(h.hidden); })();
 // 옛한글 자판 도움말: 판독문을 펴 두었으면 판독문 칸 맨 위에(판독문이 조금 내려와 원문 사진과 눈높이가 맞음. 이용자 의견, 12월 20일),
 // 판독문을 접었으면 띄어쓴 글 칸 맨 위에 둔다. 어느 쪽이든 처음부터 보여 둔다(글을 누를 때 나타나면 글이 아래로 밀림)
 function placeOldk(){ const k=$('oldk'), sp=$('spPanel'), tp=$('textPanel');
