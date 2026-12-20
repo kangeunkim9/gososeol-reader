@@ -161,6 +161,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .zoomCtl button:first-child{border-radius:8px 0 0 8px} .zoomCtl button:last-child{border-radius:0 8px 8px 0} .zoomCtl button:nth-child(2){border-radius:0;font-variant-numeric:tabular-nums;min-width:58px}
 .facs.zoomed{overflow:auto;max-height:calc(100vh - 110px - var(--stepH,0px));overscroll-behavior:contain}
 .facs.zoomed .stage{max-width:none!important;margin:0}
+.facs.zoomed{cursor:grab} .facs.zoomed.dragging{cursor:grabbing;user-select:none} .facs.zoomed.dragging *{cursor:grabbing!important}
+.facs.zoomed img{-webkit-user-drag:none}
 .facs.zoomed img{max-width:none!important;max-height:none!important}
 /* 판독문을 아래로 내려도 판본 사진이 화면에 남도록: 넓은 화면에서는 사진 쪽 판을 붙여 두고 화면 높이에 맞춘다 */
 @media (min-width:821px){
@@ -593,6 +595,16 @@ function zoomBy(d){ let i=ZSTEPS.indexOf(ZOOM); if (i<0) i=2; i=Math.max(0, Math
 $('zoomIn').onclick=()=>{ zoomBy(1); gc('원문크게'); }; $('zoomOut').onclick=()=>zoomBy(-1); $('zoomFit').onclick=()=>{ ZOOM=1; applyZoom(); };
 $('facs').addEventListener('wheel', e=>{ if (!(e.ctrlKey||e.metaKey) || MAG) return; e.preventDefault(); zoomBy(e.deltaY<0?1:-1); }, {passive:false});
 addEventListener('resize', ()=>{ if (ZOOM!==1) applyZoom(true); });
+// 키운 사진은 마우스로 끌어 옮긴다(12월 21일). 조금만 움직이고 놓으면 보통 누르기(행 고르기)로 본다. 돋보기를 켠 동안은 끌지 않는다
+(()=>{ const f=$('facs'); let d=null;
+  f.addEventListener('pointerdown', e=>{ if (!f.classList.contains('zoomed') || MAG || e.button!==0 || e.pointerType==='touch') return; d={x:e.clientX, y:e.clientY, l:f.scrollLeft, t:f.scrollTop, moved:false, id:e.pointerId}; });
+  f.addEventListener('pointermove', e=>{ if (!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if (!d.moved && Math.hypot(dx,dy)<5) return;
+    if (!d.moved){ d.moved=true; f.classList.add('dragging'); try { f.setPointerCapture(d.id); } catch(x){} }
+    f.scrollLeft=d.l-dx; f.scrollTop=d.t-dy; e.preventDefault(); });
+  const end=()=>{ if (!d) return; if (d.moved){ f.classList.remove('dragging'); const once=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; f.addEventListener('click', once, {capture:true, once:true}); setTimeout(()=>f.removeEventListener('click', once, {capture:true}), 0); } d=null; };
+  f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end); f.addEventListener('dragstart', e=>{ if (f.classList.contains('zoomed')) e.preventDefault(); });
+})();
 // 돋보기: 켜면 원문 사진 위의 마우스(폰은 손가락) 자리를 크게 보여 준다. 사진만 키우고 행 틀은 그리지 않는다
 let MAG=0, magLast=null;
 function magHide(){ const L=$('facs').querySelector('.lens'); if (L) L.hidden=true; }
