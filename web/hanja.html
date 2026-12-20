@@ -117,6 +117,8 @@ details{color:var(--muted);font-size:.86rem} details p{max-width:70ch}
 .llm{display:grid;gap:8px;margin-top:8px;color:var(--ink)} .llm p{margin:0;font-size:.86rem;color:var(--muted)} .llm p.warn{color:var(--warn)}
 .llm input,.llm select{padding:5px 8px;font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0;max-width:100%}
 a{color:var(--accent)}
+.aboutnote{color:var(--muted);font-size:.85rem;margin:16px 0 0}
+.aboutnote a{color:var(--accent)}
 </style></head><body><div class="wrap">
 <header>
   <h1>한자 자동 병기</h1>
@@ -216,16 +218,7 @@ a{color:var(--accent)}
   </div>
 </section>
 
-<details><summary>이 기능에 대해</summary>
-<p>한자는 두 가지로 달 수 있어요. <b>LLM으로 달기</b>를 고르면 띄어 쓴 본문과 판독기 사전의 후보 목록을 고른 회사(DeepSeek·Claude)로 보내, 문맥에 맞고 병기 기준에 드는 한자를 후보 안에서 고르게 해요. 목록에 없는 한자는 버려요. 고른 것은 미리 달지 않고 파란 밑줄 후보로 보여 주니, 눌러서 확정하세요. <b>사전으로만 달기</b>를 고르면 판독기 사전만 쓰고 아무것도 밖으로 보내지 않아요.</p>
-<p>사전은 한국학중앙연구원 장서각 원문 텍스트와 국립국어원 21세기 세종계획 역사 말뭉치에서 '표기(漢字)' 꼴 병기 약 16만 곳을 모아 만들었어요(검증용 작품은 빼고, 국문소설 쪽 빈도에 가중치). 병기 기준에 맞춰, 우리말샘 뜻풀이로 보아 지명·관직·성어인 표기만 미리 달고(초록), 나머지 한자어는 후보(파란 점선, 마우스를 올리거나 누르면 한자가 보임)로 둬요. 한 글자 표기와, 전사본에서 거의 늘 한자 없이 쓰인 표기(하여·ᄒᆞᆫ·집의 등, 98% 넘게 맨글)는 띄우지 않아요.</p>
-<p>유이양문록 권11(사전에 넣지 않은 검증 작품)의 정답 본문으로 재 보니, 정답 병기 2,440곳 가운데 미리 맞게 단 곳이 사전만 쓸 때 47%, LLM(DeepSeek)과 사전을 함께 쓸 때 52%였고, 정답에 없는 자리에 단 곳은 190곳에서 99곳으로 줄었어요. 다른 작품에서는 LLM 쪽이 훨씬 많이 맞게 달았지만, 그 전사본이 달지 않은 낱말에도 더 많이 달았어요. 판독 오류와 자동 띄어쓰기 오류가 섞인 글에서는 이보다 낮을 수 있어요.</p>
-<p>병기 기준(연구실에서 정한 것): 지명·국가명, 역사적·제도적 뜻이 있는 관직명, 사자성어·관용적 한자 표현, 고사·전고, 연호·왕조명, 문헌명·작품명, 제도와 의례를 나타내는 어려운 말, 한자를 달아야 뜻이 분명해지는 말은 달아요. 인명, 부인·쇼져·공ᄌᆞ 같은 호칭, 승샹·장군 같은 익숙한 관직명, 부모·혼인·은혜 같은 쉬운 한자어, 성씨(뉴공·니부인처럼 호칭과 붙은 것도)는 달지 않고, 한자를 확정하기 어려운 말에도 달지 않아요. 같은 표기는 처음 나올 때만 달아요. 창을 열면 이 기준이 지시 목록 맨 앞에 두 줄로 들어가 있어요. 다르게 하고 싶으면 그 줄의 ✕를 눌러 취소하면 돼요.</p>
-<p>LLM을 쓰면 '관직명은 모두 달아 줘'처럼 고칠 내용을 문장으로 쓸 수 있어요. 이때는 규칙으로 못 알아들은 지시와 표기 목록·앞뒤 글 일부를 보내요. API 키는 이 브라우저에만 두고 판독기 쪽으로 보내지 않아요. 원문 이미지는 어디에도 보내지 않아요.</p>
-<p id="glossNote" hidden>후보 한자의 낱말 뜻풀이는 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>에서 가져왔어요(CC BY-SA 2.0 KR). 우리말샘에 없는 낱말은 글자 뜻과 음을 보여 줘요.</p>
-<p>사전은 비영리 연구·교육용이에요. 자세한 출처와 이용 조건은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>에 있어요.</p>
-<p><a href="./">판독기로 돌아가기</a></p>
-</details>
+<p class="aboutnote">이 기능에 대한 설명(두 가지 달기 방법, 화면 색, 병기 기준, 얼마나 맞나)은 <a href="about.html#hanja" target="_blank" rel="noopener">판독기 안내</a>에 있어요. <span id="glossNote" hidden>낱말 뜻풀이: 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR).</span> 사전 출처: <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a> · <a href="./">판독기로 돌아가기</a></p>
 <div id="pop" hidden></div>
 <button type="button" id="selPut" hidden></button>
 </div>

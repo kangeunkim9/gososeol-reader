@@ -68,6 +68,13 @@ tr:last-child td{border-bottom:0}
 td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
 .note{color:var(--muted);font-size:.85rem;margin-top:8px}
 .credit{display:grid;grid-template-columns:auto 1fr;gap:3px 14px} .credit .k{color:var(--ink);font-weight:600;white-space:nowrap}
+.two{display:grid;gap:10px;margin-top:4px}
+@media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.two>div{background:var(--bg);border-radius:8px;padding:10px 14px}
+.two h3{font:600 .92rem/1.3 var(--f-ui);margin:0 0 4px}
+.two p,.two ul{margin:0;font-size:.88rem}
+.two ul{padding-left:1.1em}
+.sw{display:inline-block;padding:0 4px;border-radius:3px}
 </style>
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -76,7 +83,7 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
   <a class="back" href="./">← 한글 고소설 자동 판독기로 돌아가기</a>
   <h1>판독기 안내</h1>
   <p class="lede">판독기가 어떻게 읽는지, 얼마나 맞히는지, 올린 자료가 어디로 가는지 정리했어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
-  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a></nav>
+  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a></nav>
 
   <section id="how">
     <h2>어떻게 읽나</h2>
@@ -109,6 +116,8 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
       <tbody>
         <tr><td>판독 위치: 서버(기본)</td><td>판독할 행 그림만 판독 서버(Modal, 미국)로 가요. 필사본은 행을 찾으려고 작게 줄인 흑백 면 그림도 가요. 서버에는 저장하지 않고, 올린 파일 자체는 보내지 않아요.</td></tr>
         <tr><td>판독 위치: 내 컴퓨터</td><td>아무것도 나가지 않아요. 처음 한 번 판독 엔진(약 90MB, 필사본은 약 40MB 더)을 받아요.</td></tr>
+        <tr><td>한자 병기: LLM으로 달기</td><td>띄어쓴 본문과 사전 후보 목록이 고른 회사(DeepSeek·Claude)로 가요. API 키는 이 브라우저에만 둬요. 사전으로만 달기는 아무것도 나가지 않아요.</td></tr>
+        <tr><td>문제 알리기</td><td>쓴 글과 브라우저·화면 크기·보던 자료 이름이 연구실 메일(gososeol.reader@gmail.com)과 드라이브로 가요.</td></tr>
         <tr><td>학습용으로 보내기</td><td>면 사진, 고친 판독문, 띄어쓴 글, 적은 이름이 연구실로 모여 다음 판독 모델 학습에 쓰여요.</td></tr>
       </tbody>
     </table></div>
@@ -122,6 +131,33 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
       <li>최근에 고친 파일 다섯 개는 판독기 화면 위쪽 <b>최근 작업</b>에서 바로 다시 열려요(×로 지울 수 있어요).</li>
       <li>브라우저 기록을 지우면 함께 지워지니, 오래 걸리는 작업은 <b>결과 파일(.json) 저장</b>으로 따로 보관해 두세요.</li>
     </ul>
+  </section>
+
+  <section id="hanja">
+    <h2>한자 자동 병기</h2>
+    <p>띄어쓴 글에 한자를 제안해요. 판독기 화면 아래 <b>한자 자동 병기</b>를 누르면 새 창이 열려요.</p>
+    <div class="two">
+      <div><h3>사전으로만 달기 · 무료</h3><p>판독기 사전만 써요. 아무것도 밖으로 보내지 않아요.</p></div>
+      <div><h3>LLM으로 달기 · 유료</h3><p>LLM(DeepSeek·Claude)이 문맥을 보고 사전 후보 안에서만 골라요. 고른 것은 후보로 보여 주니 눌러서 확정하세요.</p></div>
+    </div>
+    <div class="tbl" style="margin-top:12px"><table>
+      <thead><tr><th>화면 표시</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:rgba(47,107,63,.16)">초록</span></td><td>미리 단 병기(지명·관직·성어처럼 확실한 것). 눌러서 끄거나 바꿔요.</td></tr>
+        <tr><td><span style="border-bottom:2px dotted var(--accent)">파란 점선</span></td><td>사전 후보. 흐린 한자는 미리 보기이고, 눌러서 확정해요.</td></tr>
+        <tr><td><span style="border-bottom:2px solid var(--accent)">파란 밑줄</span></td><td>LLM이 고른 후보</td></tr>
+        <tr><td><span class="sw" style="background:var(--accent-soft)">파란 바탕</span></td><td>내가 고른 병기</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:12px">
+      <div><h3>다는 말</h3><ul><li>지명·국가명, 연호·왕조명</li><li>역사적·제도적 뜻이 있는 관직명</li><li>사자성어, 고사·전고</li><li>문헌명·작품명, 제도·의례를 나타내는 어려운 말</li><li>한자를 달아야 뜻이 분명해지는 말</li></ul></div>
+      <div><h3>달지 않는 말</h3><ul><li>인명(자·호 포함), 성씨</li><li>부인·쇼져 같은 호칭, 승샹·장군 같은 익숙한 관직명</li><li>부모·혼인 같은 쉬운 한자어</li><li>한자를 확정하기 어려운 말</li></ul></div>
+    </div>
+    <ul class="pts" style="margin-top:10px">
+      <li>같은 표기는 처음 나올 때만 달아요. 기준은 창의 지시 목록 맨 앞에 들어 있고, ✕로 끌 수 있어요.</li>
+      <li>얼마나 맞나(사전·학습에 넣지 않은 유이양문록 권11로 잼): 사전이 미리 단 곳은 10곳 중 7곳꼴로 맞고, LLM(DeepSeek)은 사람이 단 병기의 72%를 후보로 잡아요.</li>
+    </ul>
+    <p class="note">사전은 장서각 원문 텍스트와 국립국어원 21세기 세종계획 역사 말뭉치의 '표기(漢字)' 병기 약 16만 곳으로 만들었어요(검증 작품 뺌). 성어와 낱말 뜻풀이는 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR)과 libhangul 한자 사전을 썼어요. 비영리 연구·교육용이고, 자세한 출처는 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>에 있어요.</p>
   </section>
 
   <p class="credit">

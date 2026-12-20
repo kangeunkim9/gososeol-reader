@@ -2,11 +2,12 @@
 // 판독기에서 '학습용으로 보내기'를 누르면 면 사진(JPEG)과 고친 판독문(JSON)이
 // 내 드라이브 고소설_판독기/7_보내준_면/받은날짜 폴더에 쌓인다.
 // 한자 병기 창에서 '검수 끝, 학습용으로 보내기'로 보낸 병기는 5_한자_병기/받은날짜 폴더에 쌓인다.
-// '문제 알리기'로 보낸 글은 고소설_판독기/6_문제_알림 폴더에 하나씩 쌓인다(GitHub 계정 없이 보낼 수 있게).
+// '문제 알리기'로 보낸 글은 고소설_판독기/6_문제_알림 폴더에 하나씩 쌓이고, REPORT_MAIL로도 메일이 간다(GitHub 계정 없이 보낼 수 있게).
 // 배포: 배포 → 새 배포 → 웹 앱, 실행 사용자 '나', 액세스 '모든 사용자'
 
 var ROOT = '고소설_판독기', OLD_ROOT = '방각본_판독기',   // 2026-12-20에 폴더 이름을 바꿈. 예전 이름 폴더가 남아 있으면 그쪽을 쓴다(새로 만들지 않게)
     BOX = '7_보내준_면', REPORT = '6_문제_알림', HANJA = '5_한자_병기';
+var REPORT_MAIL = 'gososeol.reader@gmail.com';   // '문제 알리기'로 받은 글을 이 주소로도 보낸다
 var MAX_IMAGE = 15 * 1024 * 1024;   // 사진 한 장 15MB까지
 var MAX_PER_DAY = 1000;             // 하루에 받는 면 수 상한
 
@@ -70,6 +71,10 @@ function report_(d) {
   var dir = folder_(root_(), REPORT);
   var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd_HHmmss') + '_' + Utilities.getUuid().slice(0, 6);
   dir.createFile(id + '.txt', '[문제 알림] ' + r.receivedAt + '\n\n' + r.text + '\n\n---\n' + r.env + '\n' + r.from, 'text/plain');
+  try {   // 연구실 메일로도 보낸다(2026-12-20). 메일이 안 가도 드라이브에는 남는다
+    MailApp.sendEmail({to: REPORT_MAIL, subject: '[판독기 문제 알림] ' + r.text.replace(/\s+/g, ' ').slice(0, 40),
+      body: r.text + '\n\n---\n받은 때: ' + r.receivedAt + '\n' + r.env + '\n' + r.from + '\n드라이브: 고소설_판독기/6_문제_알림/' + id + '.txt'});
+  } catch (e) {}
   return out_({ok: true, id: id});
 }
 
@@ -123,3 +128,6 @@ function doPost(e) {
     try { lock.releaseLock(); } catch (x) {}
   }
 }
+
+// 메일 보내기 권한을 처음 한 번 허락받을 때 Apps Script 편집기에서 실행한다(받는 사람에게 시험 메일 한 통이 간다)
+function authMail() { MailApp.sendEmail(REPORT_MAIL, '[판독기] 문제 알림 메일 시험', '문제 알리기로 보낸 글이 이 주소로 오는지 시험하는 메일이에요.'); }
