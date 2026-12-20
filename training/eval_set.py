@@ -142,8 +142,15 @@ def _read1(E, cr):
     lp = torch.log(pr.clamp_min(1e-9)).cpu().numpy(); k = lp.argmax(-1); n = int((k > 0).sum())
     return E['greedy'](lp), (float(np.exp(lp.max(-1)[k > 0]).mean()) if n else 0.0), n, lp
 
+EV_NOTE_SKEW = globals().get('EV_NOTE_SKEW', True)   # 기운 행은 곧게 세운 띠에서 협주를 찾는다(판독기 readNotes와 같게, 12월 20일). False면 예전처럼 상자째
 def note_parts(im, box, w0, top):
     """행 상자 하나 → 협주로 갈라 읽을 조각 그림들(본문, 협주 오른쪽 줄, 왼쪽 줄 …) 또는 None, 그리고 찾은 구간(다음 행 topNote 판정용)"""
+    if EV_NOTE_SKEW and 'crop_skew' in B:
+        try: sk = B['crop_skew'](im.convert('L'), list(box))
+        except Exception: sk = None
+        if sk is not None:
+            from PIL import Image as _I
+            im = _I.fromarray(sk[0]); box = (0, 0, sk[0].shape[1], sk[0].shape[0])
     try: spans = B['note_spans'](im, box, w0)
     except Exception: return None, []
     if top and not (spans and spans[0][0] < 0.5 * w0):   # 앞 행에서 넘어온 협주
