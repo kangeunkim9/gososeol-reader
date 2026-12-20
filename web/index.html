@@ -322,6 +322,7 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
   .stepbar .hjrow button,.stepbar .hjrow .seg label{min-height:28px;padding:2px 10px;font-size:.85rem}
 }
 .splines li .tx:focus,.splines li .tx[contenteditable=true]:focus{border-color:var(--accent)}
+.credit{display:grid;grid-template-columns:auto 1fr;gap:3px 14px} .credit .k{color:var(--ink);font-weight:600;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -460,8 +461,14 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 
 
   <section class="about">
-    <p class="aboutlink"><a href="about.html" target="_blank" rel="noopener">판독기 안내</a>: 어떻게 읽는지, 정확도, 자료를 어디로 보내고 어떻게 저장하는지는 안내 페이지에 모아 두었어요.</p>
-    <p class="credit">기획·제작 성균관대학교 국어국문학과 고전소설 연구실(김강은, 류선희, 이신영)<br>궁금한 점이나 의견은 <a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a>으로 보내 주세요.<br>자료: 국립중앙도서관 소장본(위키미디어 공용), 국립국어원 「국어 역사 자료 말뭉치 2023」, AI 허브 「옛한글 문자인식(OCR) 인공지능 학습용 데이터」, 장서각 국문장편소설 전사문, 국립국어원 21세기 세종계획 역사 말뭉치<br>글자 판독 모델은 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a>의 SVTRv2(Apache-2.0)를 옛한글로 다시 학습시킨 것이고, 필사본 행 찾기는 일본 국립국회도서관 <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0) 모델을 씁니다.<br>코드와 모델은 비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></p>
+    <p class="aboutlink"><a href="about.html" target="_blank" rel="noopener">판독기 안내</a> (어떻게 읽나 · 정확도 · 자료는 어디로 · 저장)</p>
+    <p class="credit">
+      <span class="k">만든 곳</span><span>성균관대학교 국어국문학과 고전소설 연구실(김강은·류선희·이신영)</span>
+      <span class="k">문의</span><span><a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a></span>
+      <span class="k">자료</span><span>국립중앙도서관 소장본(위키미디어 공용) · 국립국어원 「국어 역사 자료 말뭉치 2023」·21세기 세종계획 역사 말뭉치 · AI 허브 「옛한글 문자인식(OCR) 인공지능 학습용 데이터」 · 장서각 국문장편소설 전사문</span>
+      <span class="k">모델</span><span>글자 판독 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a> SVTRv2(Apache-2.0)를 옛한글로 다시 학습 · 필사본 행 찾기 국립국회도서관(일본) <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0)</span>
+      <span class="k">이용</span><span>비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></span>
+    </p>
   </section>
 </div>
 

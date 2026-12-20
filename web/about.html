@@ -67,6 +67,7 @@ th{font-weight:500;color:var(--muted);font-size:.82rem;background:var(--sunk);wh
 tr:last-child td{border-bottom:0}
 td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
 .note{color:var(--muted);font-size:.85rem;margin-top:8px}
+.credit{display:grid;grid-template-columns:auto 1fr;gap:3px 14px} .credit .k{color:var(--ink);font-weight:600;white-space:nowrap}
 </style>
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -123,7 +124,13 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
     </ul>
   </section>
 
-  <p class="credit">기획·제작 성균관대학교 국어국문학과 고전소설 연구실(김강은, 류선희, 이신영)<br>궁금한 점이나 의견은 <a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a>으로 보내 주세요.<br>자료: 국립중앙도서관 소장본(위키미디어 공용), 국립국어원 「국어 역사 자료 말뭉치 2023」, AI 허브 「옛한글 문자인식(OCR) 인공지능 학습용 데이터」, 장서각 국문장편소설 전사문, 국립국어원 21세기 세종계획 역사 말뭉치<br>글자 판독 모델은 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a>의 SVTRv2(Apache-2.0)를 옛한글로 다시 학습시킨 것이고, 필사본 행 찾기는 일본 국립국회도서관 <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0) 모델을 씁니다.<br>코드와 모델은 비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="credit">
+      <span class="k">만든 곳</span><span>성균관대학교 국어국문학과 고전소설 연구실(김강은·류선희·이신영)</span>
+      <span class="k">문의</span><span><a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a></span>
+      <span class="k">자료</span><span>국립중앙도서관 소장본(위키미디어 공용) · 국립국어원 「국어 역사 자료 말뭉치 2023」·21세기 세종계획 역사 말뭉치 · AI 허브 「옛한글 문자인식(OCR) 인공지능 학습용 데이터」 · 장서각 국문장편소설 전사문</span>
+      <span class="k">모델</span><span>글자 판독 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a> SVTRv2(Apache-2.0)를 옛한글로 다시 학습 · 필사본 행 찾기 국립국회도서관(일본) <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0)</span>
+      <span class="k">이용</span><span>비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></span>
+    </p>
 </div>
 </body>
 </html>
