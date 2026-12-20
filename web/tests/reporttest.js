@@ -21,12 +21,12 @@ srv.listen(PORT, async()=>{
     await p.check('#reportPage');
     await p.evaluate(async()=>{ const c=document.createElement('canvas'); c.width=300; c.height=200; c.getContext('2d').fillRect(10,10,50,50); const bl=await new Promise(r=>c.toBlob(r,'image/png')); await reportShot(bl); });
     await p.screenshot({path:'/tmp/report_panel.png', clip:await p.evaluate(()=>{const r=$('reportPanel').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height};}), fullPage:true});
-    await p.click('#reportSend'); await p.waitForTimeout(3000);
+    await p.click('#reportSend'); await p.waitForTimeout(1500);
     const jp=s=>s && Buffer.from(s,'base64').slice(0,2).toString('hex')==='ffd8';
-    console.log(JSON.stringify({text:sent&&sent.text, page:sent&&jp(sent.pageImage), pageKB:sent&&sent.pageImage&&Math.round(sent.pageImage.length*.75/1024), pageText:sent&&(sent.pageText||'').slice(0,40), shot:sent&&jp(sent.shot), closed:await p.evaluate(()=>$('reportPanel').hidden)}));
+    const done=await p.evaluate(()=>!$('reportDone').hidden && $('reportDone').textContent); console.log('done:',done); console.log(JSON.stringify({text:sent&&sent.text, page:sent&&jp(sent.pageImage), pageKB:sent&&sent.pageImage&&Math.round(sent.pageImage.length*.75/1024), pageText:sent&&(sent.pageText||'').slice(0,40), shot:sent&&jp(sent.shot), shown:await p.evaluate(()=>!$('reportPanel').hidden)}));
     if (sent&&sent.pageImage) fs.writeFileSync('/tmp/report_page.jpg', Buffer.from(sent.pageImage,'base64'));
     if (errs.length) console.log('페이지 오류:', errs.slice(0,5));
-    ok = sent && jp(sent.pageImage) && jp(sent.shot) && sent.pageText && !errs.length;
+    ok = done && sent && jp(sent.pageImage) && jp(sent.shot) && sent.pageText && !errs.length;
   } catch(e){ console.log('실패:', e.message); }
   console.log(ok ? '통과' : '실패'); await b.close(); srv.close(); process.exit(ok?0:1);
 });
