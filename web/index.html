@@ -1272,7 +1272,10 @@ function applyZoom(keep){ const facs=$('facs'), img=facs.querySelector('.stage i
   const cx=facs.scrollWidth ? (facs.scrollLeft+facs.clientWidth/2)/facs.scrollWidth : .5, cy=facs.scrollHeight ? (facs.scrollTop+facs.clientHeight/2)/facs.scrollHeight : .5;
   facs.classList.remove('zoomed'); img.style.width='';   // 맞춘 크기를 새로 잰다(창 크기가 바뀌었을 수 있어서)
   if (ZOOM===1) return;
-  const fit=img.getBoundingClientRect().width; facs.classList.add('zoomed'); img.style.width=Math.round(fit*ZOOM)+'px';
+  // 넓은 화면에서는 사진이 높이에 맞춰 좁게 놓여, 조금 키워서는 칸 너비를 넘지 않아 좌우로 옮길 수 없었다.
+  // 키울 때는 사진 칸 너비를 기준으로 키워 늘 좌우로도 끌어 볼 수 있게 한다(12월 21일). 줄일 때는 맞춘 크기 기준
+  const fit=img.getBoundingClientRect().width, cw=facs.clientWidth-20, base = ZOOM>1 ? Math.max(fit, cw) : fit;
+  facs.classList.add('zoomed'); img.style.width=Math.round(base*ZOOM)+'px';
   if (keep){ facs.scrollLeft=cx*facs.scrollWidth-facs.clientWidth/2; facs.scrollTop=cy*facs.scrollHeight-facs.clientHeight/2; } }
 function zoomBy(d){ let i=ZSTEPS.indexOf(ZOOM); if (i<0) i=2; i=Math.max(0, Math.min(ZSTEPS.length-1, i+d)); if (ZSTEPS[i]===ZOOM) return; ZOOM=ZSTEPS[i]; applyZoom(true); }
 $('zoomIn').onclick=()=>{ zoomBy(1); gc('원문크게'); }; $('zoomOut').onclick=()=>zoomBy(-1); $('zoomFit').onclick=()=>{ ZOOM=1; applyZoom(); };
