@@ -1495,7 +1495,7 @@ async function* pagesOf(file, a, b){
           // 두 그림이 조금 겹쳐 놓인 PDF도 있다(여와전 단국대본: 쪽 너비의 2.4% 겹침). 예전에는 2% 넘게 겹치면 경계를 버리고 먹 분포로 나눠
           // 오른쪽 쪽 마지막 행이 왼쪽 쪽으로 넘어갔다. 겹치면 나중에 그려 위에 덮인 그림의 가장자리(눈에 보이는 이음매)에서 나눈다.
           const lastIsRight = imgX[1][0] > imgX[0][0];
-          const [A,B]=imgX.slice().sort((u,v)=>u[0]-v[0]), W0=pg.view[2]-pg.view[0], ok=B[0]>=A[1]-0.06*W0 && A[1]-A[0]>0.3*W0 && B[1]-B[0]>0.3*W0;
+          const [A,B]=imgX.slice().sort((u,v)=>u[0]-v[0]), W0=pg.view[2]-pg.view[0], ok=B[0]>=A[1]-0.1*W0 && A[1]-A[0]>0.3*W0 && B[1]-B[0]>0.3*W0;
           const seam = B[0]>=A[1] ? (A[1]+B[0])/2 : (lastIsRight ? B[0] : A[1]);
           if (ok) g.splitAt=Math.round((seam-pg.view[0])/W0*g.w);
         }

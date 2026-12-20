@@ -200,8 +200,8 @@ def page_gray(doc, i):
     try:
         drawn = [tuple(x['bbox']) for x in pg.get_image_info()]   # 그린 차례
         bb = sorted(drawn, key=lambda r: r[0]); W0 = pg.rect.width
-        # 조금 겹쳐 놓인 두 그림(쪽 너비 6%까지)도 받고, 겹치면 나중에 그린 그림의 가장자리(보이는 이음매)에서 나눈다(판독기와 같게, 12월 20일)
-        if len(bb) == 2 and bb[1][0] >= bb[0][2] - 0.06 * W0 and bb[0][2] - bb[0][0] > 0.3 * W0 and bb[1][2] - bb[1][0] > 0.3 * W0:
+        # 조금 겹쳐 놓인 두 그림(쪽 너비 10%까지. 여와전 단국대본은 0.6~6.1%)도 받고, 겹치면 나중에 그린 그림의 가장자리(보이는 이음매)에서 나눈다(판독기와 같게, 12월 20일)
+        if len(bb) == 2 and bb[1][0] >= bb[0][2] - 0.1 * W0 and bb[0][2] - bb[0][0] > 0.3 * W0 and bb[1][2] - bb[1][0] > 0.3 * W0:
             last_right = drawn[1][0] > drawn[0][0]
             seam = (bb[0][2] + bb[1][0]) / 2 if bb[1][0] >= bb[0][2] else (bb[1][0] if last_right else bb[0][2])
             im.info['split_x'] = round((seam - pg.rect.x0) / W0 * im.width)
