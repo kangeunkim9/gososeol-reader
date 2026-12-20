@@ -2,7 +2,7 @@
 // 판독기에서 '학습용으로 보내기'를 누르면 면 사진(JPEG)과 고친 판독문(JSON)이
 // 내 드라이브 고소설_판독기/7_보내준_면/받은날짜 폴더에 쌓인다.
 // 한자 병기 창에서 '검수 끝, 학습용으로 보내기'로 보낸 병기는 5_한자_병기/받은날짜 폴더에 쌓인다.
-// '문제 알리기'로 보낸 글은 고소설_판독기/6_문제_알림 폴더에 하나씩 쌓이고, REPORT_MAIL로도 메일이 간다(GitHub 계정 없이 보낼 수 있게).
+// '문제 알리기'로 보낸 글(이용자가 고르면 보던 면 사진·화면 캡처도)은 고소설_판독기/6_문제_알림 폴더에 쌓이고, REPORT_MAIL로도 메일이 간다(GitHub 계정 없이 보낼 수 있게).
 // 배포: 배포 → 새 배포 → 웹 앱, 실행 사용자 '나', 액세스 '모든 사용자'
 
 var ROOT = '고소설_판독기', OLD_ROOT = '방각본_판독기',   // 2026-12-20에 폴더 이름을 바꿈. 예전 이름 폴더가 남아 있으면 그쪽을 쓴다(새로 만들지 않게)
@@ -63,17 +63,30 @@ function doGet() {
   return out_({ok: true, service: '한글 고소설 자동 판독기 학습 자료 창구', total: total, counts: c, contributors: list});
 }
 
-// 문제 알림: 글과 판독기가 붙인 환경 정보만 받는다(사진 없음)
+// 문제 알림: 글과 판독기가 붙인 환경 정보를 받는다. 이용자가 켜거나 붙였을 때만 사진도 온다
+// pageImage: 보던 면 원문 사진에 판독기가 그은 행 틀(JPEG), pageText: 그 면 판독문, shot: 이용자가 붙인 화면 캡처(JPEG)
+function jpeg_(b64, name) {
+  if (!b64) return null;
+  var bytes = Utilities.base64Decode(String(b64));
+  if (bytes.length > 8 * 1024 * 1024 || bytes[0] !== -1 || bytes[1] !== -40) return null;   // 8MB 넘거나 JPEG 아니면 버림
+  return Utilities.newBlob(bytes, 'image/jpeg', name);
+}
 function report_(d) {
   var text = String(d.text || '').slice(0, 4000).trim();
   if (!text) return out_({ok: false, error: 'empty'});
   var r = {text: text, env: String(d.env || '').slice(0, 2000), from: String(d.from || '').slice(0, 100), at: String(d.at || ''), receivedAt: new Date().toISOString()};
+  var pageText = String(d.pageText || '').slice(0, 8000);
   var dir = folder_(root_(), REPORT);
   var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd_HHmmss') + '_' + Utilities.getUuid().slice(0, 6);
-  dir.createFile(id + '.txt', '[문제 알림] ' + r.receivedAt + '\n\n' + r.text + '\n\n---\n' + r.env + '\n' + r.from, 'text/plain');
-  try {   // 연구실 메일로도 보낸다(2026-12-20). 메일이 안 가도 드라이브에는 남는다
+  var pics = [jpeg_(d.pageImage, id + '_면.jpg'), jpeg_(d.shot, id + '_캡처.jpg')].filter(function (x) { return x; });
+  var names = pics.map(function (b) { return dir.createFile(b).getName(); });
+  dir.createFile(id + '.txt', '[문제 알림] ' + r.receivedAt + '\n\n' + r.text + '\n\n---\n' + r.env + '\n' + r.from +
+    (names.length ? '\n사진: ' + names.join(', ') : '') + (pageText ? '\n\n--- 보던 면 판독문 ---\n' + pageText : ''), 'text/plain');
+  try {   // 연구실 메일로도 보낸다(2026-12-20). 사진은 첨부. 메일이 안 가도 드라이브에는 남는다
     MailApp.sendEmail({to: REPORT_MAIL, subject: '[판독기 문제 알림] ' + r.text.replace(/\s+/g, ' ').slice(0, 40),
-      body: r.text + '\n\n---\n받은 때: ' + r.receivedAt + '\n' + r.env + '\n' + r.from + '\n드라이브: 고소설_판독기/6_문제_알림/' + id + '.txt'});
+      body: r.text + '\n\n---\n받은 때: ' + r.receivedAt + '\n' + r.env + '\n' + r.from + '\n드라이브: 고소설_판독기/6_문제_알림/' + id + '.txt' +
+        (pageText ? '\n\n--- 보던 면 판독문 ---\n' + pageText : ''),
+      attachments: pics});
   } catch (e) {}
   return out_({ok: true, id: id});
 }

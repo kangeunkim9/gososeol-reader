@@ -52,6 +52,7 @@ h2{font:600 1rem/1.3 var(--f-ui);margin:0}
 .aboutbtn{margin-left:8px;align-self:center;font-size:.9rem;min-height:38px;padding:6px 14px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-decoration:none}
 .aboutbtn:hover{border-color:var(--accent);color:var(--accent)}
 .about .aboutlink{grid-column:1/-1;max-width:none;margin:0} .about .aboutlink a{color:var(--accent);font-weight:600}
+.reportatt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:.88rem} .reportatt label.chk{display:flex;gap:6px;align-items:center;cursor:pointer} .reportatt .shot{display:inline-flex;gap:6px;align-items:center;color:var(--muted)} .reportatt .shot img{height:44px;border:1px solid var(--line);border-radius:4px} .reportatt .shot button{min-height:0;padding:2px 8px}
 .reportrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
 button,.btn{font:500 .9rem var(--f-ui);border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:38px}
 button:hover,.btn:hover{border-color:var(--accent)}
@@ -337,8 +338,10 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
   <section class="report" id="reportPanel" hidden aria-label="문제 알리기">
     <h2>판독기 문제 알리기</h2>
     <p>버튼이 안 눌린다, 면이 안 열린다, 행이 이상하게 나뉜다처럼 <b>판독기 자체의 문제</b>를 적어 주세요. 판독문을 고친 것은 '학습용으로 보내기'로 보내 주시면 됩니다.</p>
-    <textarea id="reportText" rows="3" maxlength="4000" placeholder="어떤 면에서, 무엇을 했을 때, 어떻게 되었는지 적어 주세요."></textarea>
-    <div class="reportrow"><button class="primary" id="reportSend" type="button">보내기</button><button id="reportClose" type="button">닫기</button><span class="trainnote" id="reportNote">계정 없이 보낼 수 있어요. 쓴 글과 브라우저 종류·화면 크기, 보던 자료의 이름과 쪽 번호만 연구실 메일(gososeol.reader@gmail.com)로 가요. 올린 파일이나 사진은 가지 않아요. GitHub 계정이 있으면 <a href="#" id="reportGH">GitHub 이슈로 보내기</a>도 돼요.</span></div>
+    <textarea id="reportText" rows="3" maxlength="4000" placeholder="어떤 면에서, 무엇을 했을 때, 어떻게 되었는지 적어 주세요. 화면 캡처는 여기에 Ctrl+V로 붙여 넣어도 돼요."></textarea>
+    <div class="reportatt"><label class="chk" id="reportPageLab"><input type="checkbox" id="reportPage"> 지금 보던 면도 함께 보내기 <small>(원문 사진에 판독기가 그은 행 구분선, 그 면의 판독문)</small></label>
+      <button type="button" id="reportPick">화면 캡처 붙이기</button><input type="file" id="reportFile" accept="image/*" hidden><span class="shot" id="reportShot" hidden></span></div>
+    <div class="reportrow"><button class="primary" id="reportSend" type="button">보내기</button><button id="reportClose" type="button">닫기</button><span class="trainnote" id="reportNote">계정 없이 보낼 수 있어요. 쓴 글과 브라우저 종류·화면 크기, 보던 자료의 이름과 쪽 번호가 연구실 메일(gososeol.reader@gmail.com)로 가요. 사진은 위에서 켜거나 붙인 것만 가요. GitHub 계정이 있으면 <a href="#" id="reportGH">GitHub 이슈로 보내기</a>도 돼요.</span></div>
   </section>
 
   <section class="teach" id="teach" hidden aria-label="판독기 함께 가르치기">
@@ -2399,14 +2402,43 @@ async function reportSend(){
   const btn=$('reportSend'); btn.disabled=true;
   try {
     if (!CFG.inbox) throw 0;
-    const r=await fetch(CFG.inbox,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({type:'report', text:t.slice(0,4000), env:reportEnv(), from:location.host, at:new Date().toISOString()})});
+    const d={type:'report', text:t.slice(0,4000), env:reportEnv(), from:location.host, at:new Date().toISOString()};
+    const P=state.pages[state.cur];
+    if ($('reportPage').checked && P){ d.pageImage=await b64(await reportPageJPEG(P)); d.pageText=pageText(P).slice(0,8000); }
+    if (REPORT_SHOT) d.shot=await b64(REPORT_SHOT);
+    const r=await fetch(CFG.inbox,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)});
     const j=await r.json(); if (!j.ok) throw 0;
-    $('reportText').value=''; reportShow(false); gc('문제알리기'); setMsg('문제를 보냈어요. 알려 주셔서 고맙습니다.');
+    $('reportText').value=''; $('reportPage').checked=false; reportShot(null); reportShow(false); gc('문제알리기'); setMsg('문제를 보냈어요. 알려 주셔서 고맙습니다.');
   } catch(e){ $('reportNote').innerHTML='보내지 못했어요. 잠시 뒤 다시 누르거나, 쓴 글을 gososeol.reader@gmail.com으로 메일로 보내 주세요. GitHub 계정이 있으면 <a href="#" id="reportGH">GitHub 이슈로 보내기</a>를 눌러 주세요.'; $('reportGH').onclick=ev=>{ ev.preventDefault(); reportIssue(); }; }
   finally { btn.disabled=false; }
 }
+// 문제 알리기에 붙이는 사진: 이용자가 켜거나 붙인 것만 보낸다(올린 파일을 몰래 보내지 않음)
+let REPORT_SHOT=null;
+async function toJPEG(src, max){   // 그림을 긴 쪽 max 픽셀 안의 JPEG로
+  const bm=await createImageBitmap(src), k=Math.min(1, max/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas'); c.width=Math.round(bm.width*k); c.height=Math.round(bm.height*k);
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bm,0,0,c.width,c.height);
+  return {c, g, k, blob:()=>new Promise(res=>c.toBlob(res,'image/jpeg',.85))};
+}
+async function reportPageJPEG(P){   // 지금 면 원문 사진 위에 판독기가 나눈 행 틀과 번호를 그린다
+  const o=await toJPEG(P.full || await (await fetch(P.url)).blob(), 1800), sx=o.c.width/P.W, sy=o.c.height/P.H, g=o.g;
+  g.lineWidth=Math.max(2,o.c.width/600); g.font=`bold ${Math.round(Math.max(14,o.c.width/70))}px sans-serif`; g.textAlign='center';
+  P.cols.forEach(([a,c],k)=>{ const [y0,y1]=(P.rows&&P.rows[k])||[P.t,P.bt]; g.strokeStyle=k%2?'#1f8a5c':'#d02020'; g.strokeRect(a*sx,y0*sy,(c-a)*sx,(y1-y0)*sy);
+    g.fillStyle=g.strokeStyle; g.fillText(String(k+1),(a+c)/2*sx,Math.max(18,y0*sy-6)); });
+  return o.blob();
+}
+async function reportShot(file){
+  const box=$('reportShot');
+  if (!file){ REPORT_SHOT=null; box.hidden=true; box.innerHTML=''; return; }
+  try { REPORT_SHOT=await (await toJPEG(file, 2400)).blob(); } catch(e){ setMsg('그림을 읽지 못했어요. 다른 그림 파일로 해 주세요.', true); return; }
+  box.innerHTML=`<img alt="붙인 화면 캡처" src="${URL.createObjectURL(REPORT_SHOT)}">붙였어요 <button type="button" aria-label="붙인 캡처 빼기">빼기</button>`; box.hidden=false;
+  box.querySelector('button').onclick=()=>reportShot(null);
+}
+$('reportPick').onclick=()=>$('reportFile').click();
+$('reportFile').onchange=e=>{ const f=e.target.files[0]; if (f) reportShot(f); e.target.value=''; };
+$('reportText').addEventListener('paste',e=>{ const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/')); if (it){ e.preventDefault(); reportShot(it.getAsFile()); } });
 $('reportSend').onclick=reportSend; $('reportGH').onclick=ev=>{ ev.preventDefault(); reportIssue(); };
-function reportShow(on){ $('reportPanel').hidden=!on; $('reportOpen').setAttribute('aria-expanded',on); if (on){ $('reportPanel').scrollIntoView({block:'nearest'}); $('reportText').focus(); } }
+function reportShow(on){ $('reportPanel').hidden=!on; if (on){ const has=!!state.pages[state.cur]; $('reportPage').disabled=!has; $('reportPageLab').style.opacity=has?'':'.5'; if (!has) $('reportPage').checked=false; } $('reportOpen').setAttribute('aria-expanded',on); if (on){ $('reportPanel').scrollIntoView({block:'nearest'}); $('reportText').focus(); } }
 $('reportOpen').onclick=()=>reportShow($('reportPanel').hidden);
 $('reportClose').onclick=()=>reportShow(false);
 // 검증 작품과 같은 판(같을 수 있는 다른 소장본 포함)의 국중 원문 번호. 이 책의 면은 학습용으로 받지 않는다.
