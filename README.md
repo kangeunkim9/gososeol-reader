@@ -115,7 +115,7 @@ docs/                   사용법과 화면 사진
 
 ## 함께하기
 
-- **고친 면 보내기**: 고소설 OCR에서 고친 면을 학습용으로 보내 주시면 다음 모델 학습에 쓰입니다([사용법 7장](docs/사용법.md#7-고소설 OCR을-함께-가르치기)).
+- **고친 면 보내기**: 고소설 OCR에서 고친 면을 학습용으로 보내 주시면 다음 모델 학습에 쓰입니다([사용법 7장](docs/사용법.md#7-고소설-ocr을-함께-가르치기)).
 - **문제 알리기**: 고소설 OCR 오른쪽 위 '문제 알리기'로 보내 주세요(GitHub 계정 없이 됩니다). GitHub 계정이 있으면 [이슈](https://github.com/kangeunkim9/gososeol-reader/issues/new?template=problem.yml)로 알려 주세요.
 - **코드 고치기**: 협업자로 등록된 분은 [AGENTS.md](AGENTS.md)의 확인 절차를 거쳐 main에 바로 올립니다. 그 밖의 분은 fork한 뒤 pull request를 보내 주세요.
 
