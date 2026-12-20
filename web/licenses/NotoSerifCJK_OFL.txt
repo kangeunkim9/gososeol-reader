@@ -1,6 +1,5 @@
-Copyright (c) 2014 NHN Corporation (now NAVER Corp.). All rights reserved. Font designed by FONTRIX Inc.
-(나눔명조 옛한글 NanumMyeongjo YetHangul)
-
+Noto Serif CJK KR (web/oldhangul.woff2 is a subset: Hangul syllables, Hangul jamo and a few symbols)
+Copyright © 2017-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
