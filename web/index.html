@@ -338,7 +338,7 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
     <h2>판독기 문제 알리기</h2>
     <p>버튼이 안 눌린다, 면이 안 열린다, 행이 이상하게 나뉜다처럼 <b>판독기 자체의 문제</b>를 적어 주세요. 판독문을 고친 것은 '학습용으로 보내기'로 보내 주시면 됩니다.</p>
     <textarea id="reportText" rows="3" maxlength="4000" placeholder="어떤 면에서, 무엇을 했을 때, 어떻게 되었는지 적어 주세요."></textarea>
-    <div class="reportrow"><button class="primary" id="reportSend" type="button">보내기</button><button id="reportClose" type="button">닫기</button><span class="trainnote" id="reportNote">계정 없이 보낼 수 있어요. 쓴 글과 브라우저·화면 크기·보던 자료가 연구실 메일(gososeol.reader@gmail.com)로 가요. GitHub 계정이 있으면 <a href="#" id="reportGH">GitHub 이슈로 보내기</a>도 돼요.</span></div>
+    <div class="reportrow"><button class="primary" id="reportSend" type="button">보내기</button><button id="reportClose" type="button">닫기</button><span class="trainnote" id="reportNote">계정 없이 보낼 수 있어요. 쓴 글과 브라우저 종류·화면 크기, 보던 자료의 이름과 쪽 번호만 연구실 메일(gososeol.reader@gmail.com)로 가요. 올린 파일이나 사진은 가지 않아요. GitHub 계정이 있으면 <a href="#" id="reportGH">GitHub 이슈로 보내기</a>도 돼요.</span></div>
   </section>
 
   <section class="teach" id="teach" hidden aria-label="판독기 함께 가르치기">
@@ -440,10 +440,9 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
   </section>
 
   <section class="foot">
-    <button class="primary" id="saveAll" hidden title="읽은 면 전체의 판독문을 한 파일로 저장합니다">전체 판독문 텍스트로 저장</button>
+    <button class="primary" id="spaceBtn" title="면마다 띄어쓴 글을 모아 한 파일로 만듭니다">띄어쓴 전사문 모으기</button>
     <button id="saveJson" hidden title="판독하다가 중간에 꺼도 고친 내용이 이 파일에 남아요. 나중에 같은 PDF와 이 파일을 함께 넣으면 다시 읽지 않고 고친 그대로 이어서 할 수 있어요. 다른 컴퓨터로 옮기거나 보관할 때도 써요. (원문 사진은 들어가지 않아요)">결과 파일(.json) 저장</button>
-    <button id="copyAll">전체 복사</button>
-    <button id="spaceBtn" title="면마다 띄어쓴 글을 모아 한 파일로 만듭니다">띄어쓴 전사문 모으기</button>
+    <button id="copyAll" title="읽은 면 전체의 판독문을 띄어쓰기 없이, 판본 한 행을 한 줄로 복사해요">전체 복사</button>
     <div class="hjrow" id="hjFoot" hidden><span class="hjlab">한자 병기</span><span class="seg hjScope" role="radiogroup" aria-label="한자 병기에 넘길 면"></span><button type="button" class="hjGo" title="고른 면의 띄어쓴 글을 새 창으로 넘겨 한자 병기를 제안받습니다">한자 자동 병기</button><small class="hjNote"></small></div>
     <span class="br" aria-hidden="true"></span>
     <small id="editInfo"></small>
@@ -2969,7 +2968,7 @@ async function stepNext(){
     S.want=true; renderPages(); renderStep();
     if (state.running) setMsg('다음 면을 아직 읽고 있어요. 다 읽으면 바로 넘어갈게요.'); else stepPrefetch();
   } else if (S.bulk && state.running){ renderPages(); renderStep(); setMsg('다음 면을 아직 읽고 있어요. 다 읽히면 쪽 단추에서 넘어가 주세요.');
-  } else { renderPages(); renderStep(); setMsg('마지막 면까지 확인했어요. 아래에서 전체 판독문이나 결과 파일(.json)을 저장하고, 맨 아래 한자 자동 병기로 마무리하세요.'); }
+  } else { renderPages(); renderStep(); setMsg('마지막 면까지 확인했어요. 아래에서 띄어쓴 전사문을 모으거나 결과 파일(.json)을 저장하고, 맨 아래 한자 자동 병기로 마무리하세요.'); }
 }
 function stepAll(){
   const S=state.step; if (!S || state.running || S.next>S.last) return;
@@ -3255,12 +3254,7 @@ $('saveJson').onclick=async()=>{
   setMsg('결과 파일을 저장했습니다. 나중에 같은 PDF와 함께 넣으면 그대로 불러옵니다.');
 };
 let downloads=null;
-$('saveAll').onclick=async()=>{
-  if (!downloads){ if (!CFG.github) return; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([allText()],{type:'text/plain;charset=utf-8'})); a.download=`${state.name||'판독'}_자동판독.txt`; document.body.appendChild(a); a.click(); a.remove(); setMsg('텍스트 파일로 저장했습니다.'); return; }
-  try { await downloads.save({filename:`${state.name||'판독'}_자동판독.txt`, data:allText()}); setMsg('텍스트 파일로 저장했습니다.'); }
-  catch(e){ if (e && e.code==='declined') setMsg('저장을 취소했습니다.'); else setMsg('여기서는 파일 저장을 쓸 수 없습니다. 전체 복사를 쓰세요.', true); }
-};
-(async()=>{ try { downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e){ downloads=null; } $('saveAll').hidden=$('saveJson').hidden=!(downloads||CFG.github); })();
+(async()=>{ try { downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e){ downloads=null; } $('saveJson').hidden=!(downloads||CFG.github); })();
 
 // ---------- 조작 ----------
 async function pickFiles(fs){
