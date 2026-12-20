@@ -297,10 +297,12 @@ KP.skewStrip = function(im, box){
     const c=Math.round(x0+xm+s*(y-ym)), l=c-hw, xa=Math.max(l,0), xb=Math.min(l+2*hw, im.w-1);
     for (let x=xa;x<=xb;x++) out[y*ww+x-l]=im.d[(y0+y)*im.w+x];
   }
-  return {w:ww, h, d:out, slope:s};
+  // 화면에 기운 틀을 그리도록 행 가운데 줄의 위·아래 끝 x와 반폭도 돌려준다(그림 좌표)
+  return {w:ww, h, d:out, slope:s, cTop:x0+xm+s*(0-ym), cBot:x0+xm+s*(h-1-ym), hw};
 };
-KP.prepLineBox = function(im, box){
+KP.prepLineBox = function(im, box, info){
   const st=KP.skewStrip(im, box);
+  if (info) info.sk = st ? [Math.round(st.cTop), Math.round(st.cBot), st.hw] : null;   // 기운 행이면 [위 가운데 x, 아래 가운데 x, 반폭]
   if (!st) return KP.prepLine(im, box[0], box[2], box[1], box[3]);
   return toInput(autocontrast(cropRot(st, 0, 0, st.w, st.h)));
 };

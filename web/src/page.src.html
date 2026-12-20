@@ -143,9 +143,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .facs .stage{position:relative;line-height:0}
 .facs img{width:100%;height:auto;display:block;border-radius:4px;filter:contrast(1.02)}
 .facs svg{position:absolute;inset:0;width:100%;height:100%}
-.facs svg rect{fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
-.facs svg rect.c0{stroke:var(--box)} .facs svg rect.c1{stroke:var(--box2)}
-.facs svg rect.on{fill:var(--accent-soft);stroke-width:3}
+.facs svg :is(rect,polygon){fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+.facs svg .c0{stroke:var(--box)} .facs svg .c1{stroke:var(--box2)}
+.facs svg :is(rect,polygon).on{fill:var(--accent-soft);stroke-width:3}
 .facs svg text{font:600 26px var(--f-mono);fill:var(--box);paint-order:stroke;stroke:var(--surface);stroke-width:6px;text-anchor:middle;pointer-events:none}
 .facs .none{padding:40px 16px;text-align:center;color:var(--muted)}
 /* 돋보기: 원문 사진의 한 자리를 크게(2~6배) */
@@ -839,7 +839,7 @@ function gc(name){ try { window.goatcounter && window.goatcounter.count && windo
 // 행 그림 만들기: 필사본이면 휜 경계를 따라 자른다(경계는 면마다 한 번 계산해 seg에 둔다)
 function prepCol(g, seg, k){
   const [x0,x1]=seg.cols[k];
-  if (seg.rows) return KP.prepLineBox(g,[x0,seg.rows[k][0],x1,seg.rows[k][1]]);   // 행 찾기 모델이 준 상자(행마다 위아래가 다름). 기운 행은 기울기를 따라 오려 곧게 세운다
+  if (seg.rows){ const info={}, out=KP.prepLineBox(g,[x0,seg.rows[k][0],x1,seg.rows[k][1]],info); (seg.skew||(seg.skew=[]))[k]=info.sk; return out; }   // 행 찾기 모델이 준 상자(행마다 위아래가 다름). 기운 행은 기울기를 따라 오려 곧게 세운다
   if (state.runKind==='pilsa'){
     if (!seg.paths){ try { seg.paths=KP.seams(g,seg); } catch(e){ seg.paths={}; } }
     const L=seg.paths[x0], R=seg.paths[x1];
@@ -949,7 +949,7 @@ async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; 
       if (iq){   // Colab에서 미리 판독한 결과가 있으면 다시 읽지 않는다
         if (iq.flipped) g = KP.flipH(g);
         const sc=g.w/(iq.W||g.w);
-        const P = {no: state.file.srcPage||no, side, ...meta, W:g.w, H:g.h, t:Math.round(iq.t*sc), bt:Math.round(iq.bt*sc), cols:(iq.cols||[]).map(([x0,x1])=>[Math.round(x0*sc),Math.round(x1*sc)]),
+        const P = {no: state.file.srcPage||no, side, ...meta, W:g.w, H:g.h, t:Math.round(iq.t*sc), bt:Math.round(iq.bt*sc), cols:(iq.cols||[]).map(([x0,x1])=>[Math.round(x0*sc),Math.round(x1*sc)]), ...(iq.rows?{rows:iq.rows.map(([a,b])=>[Math.round(a*sc),Math.round(b*sc)])}:{}), ...(iq.skew?{skew:iq.skew.map(v=>v&&[Math.round(v[0]*sc),Math.round(v[1]*sc),Math.round(v[2]*sc)])}:{}),
           lines:(iq.lines||[]).map(t=>typeof t==='string' ? {text:t, orig:t} : {...t}), conf:iq.conf||[], status:iq.status||'ok', note:iq.note||'', reveal:!!iq.reveal, flipped:!!iq.flipped, spDone:!!iq.spDone, ...(iq.spAuto?{spAuto:iq.spAuto}:{}), ...(iq.spChecked===false?{spChecked:false}:{}), ...(iq.lost?{lost:iq.lost}:{}), ...(iq.checked?{checked:true}:{}), ...(iq.tiers?{tiers:iq.tiers}:{}), url: await previewURL(g), full: await fullJPEG(g)};
           if (!(iq.lines||[]).some(t=>typeof t==='object' && t.removed)) markEdgeJunk(P);
         state.pages.push(P); if (state.pages.length===1) state.cur=0;
@@ -971,7 +971,7 @@ async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; 
       else { try { seg = KP.segment(g); } catch(e){ seg = {t:0,bt:g.h,cols:[]}; } }
       tm('행 나누기', tsg);
       const P = {no: state.file.srcPage||no, side, ...meta, W:g.w, H:g.h, t:seg.t, bt:seg.bt, cols:seg.cols, lines:[], status:'ok', ...(seg.tiers?{tiers:seg.tiers}:{}), small: ow<700, url: await previewURL(g), full: await fullJPEG(g)};
-      delete P.lboxes; if (seg.rows) P.rows=seg.rows; if (skipped) P.skipped=skipped;
+      delete P.lboxes; if (seg.rows){ P.rows=seg.rows; P.skew=seg.skew||(seg.skew=[]); } if (skipped) P.skipped=skipped;
       state.pages.push(P); const idx=state.pages.length-1; if (app) P._bg=true;
       if (seg.cols.length<(state.runKind==='pilsa' && seg.rows ? 1 : 6)){ P.status='empty'; P.cols=[]; }
       else {
@@ -1267,13 +1267,16 @@ function renderCurrent(partial){
   $('facsTitle').textContent='판본 · '+plab(P); $('textTitle').textContent='판독문 · '+plab(P);
   const hideBox = !state.showBox || (P.status==='nomatch' && !P.reveal);
   $('boxHint').textContent = !state.showBox ? '행 구분선을 숨겼습니다' : P.cols.length ? `행 ${P.cols.length}개 · 틀을 누르면 그 행으로 가요` : '나눈 행이 없습니다';
-  if (!facs.dataset.k || facs.dataset.k!==P.url+'|'+P.cols.length+'|'+hideBox){
-    facs.dataset.k=P.url+'|'+P.cols.length+'|'+hideBox;
+  const skN=(P.skew||[]).filter(Boolean).length;
+  if (!facs.dataset.k || facs.dataset.k!==P.url+'|'+P.cols.length+'|'+hideBox+'|'+skN){
+    facs.dataset.k=P.url+'|'+P.cols.length+'|'+hideBox+'|'+skN;
     // 필사본 행 찾기 모델이 준 상자는 행마다 위아래가 다르므로(P.rows) 그대로 그린다
     const rects = (hideBox ? [] : P.cols).map(([a,c],k)=>{ const [y0,y1]=(P.rows&&P.rows[k])||[P.t,P.bt];
+      const sk=P.skew&&P.skew[k];   // 기운 행은 판독기가 실제로 오려 읽은 기운 띠를 그린다
+      if (sk){ const [ct,cb,hw]=sk; return `<polygon class="c${k%2}" data-k="${k}" points="${ct-hw},${y0} ${ct+hw},${y0} ${cb+hw},${y1} ${cb-hw},${y1}"/><text x="${ct}" y="${Math.max(24,y0-10)}">${k+1}</text>`; }
       return `<rect class="c${k%2}" data-k="${k}" x="${a}" y="${y0}" width="${c-a}" height="${y1-y0}"/><text x="${(a+c)/2}" y="${Math.max(24,y0-10)}">${k+1}</text>`; }).join('');
     facs.innerHTML=`<div class="stage"><img src="${P.url}" alt="${esc(label)} 사진" width="${P.W}" height="${P.H}"><svg viewBox="0 0 ${P.W} ${P.H}" preserveAspectRatio="none" role="img" aria-label="행 나눈 틀 ${P.cols.length}개">${rects}</svg></div>`;
-    facs.querySelectorAll('rect').forEach(r=>r.addEventListener('click',()=>{ select(lineOfCol(state.pages[state.cur], +r.dataset.k), true); }));
+    facs.querySelectorAll('[data-k]').forEach(r=>r.addEventListener('click',()=>{ select(lineOfCol(state.pages[state.cur], +r.dataset.k), true); }));
     if (ZOOM!==1) applyZoom();
   }
   if (partial && state.cmp && body.dataset.no==plab(P)) return;
@@ -1666,8 +1669,8 @@ function bindLine(tx){
 setupKbd(); $('imeOn').addEventListener('change',e=>imeToggle(e.target.checked)); $('imeOn').checked=IME.on; imeHelpSync(IME.on);
 function select(k, scroll){
   active=k;
-  const ck=colOf(state.pages[state.cur], k); document.querySelectorAll('.facs rect').forEach(r=>r.classList.toggle('on', +r.dataset.k===ck));
-  if (ZOOM>1){ const r=document.querySelector('.facs rect.on'), f=$('facs'); if (r){ const a=r.getBoundingClientRect(), b=f.getBoundingClientRect();   // 키운 사진에서는 고른 행이 보이게 옮긴다
+  const ck=colOf(state.pages[state.cur], k); document.querySelectorAll('.facs [data-k]').forEach(r=>r.classList.toggle('on', +r.dataset.k===ck));
+  if (ZOOM>1){ const r=document.querySelector('.facs .on[data-k]'), f=$('facs'); if (r){ const a=r.getBoundingClientRect(), b=f.getBoundingClientRect();   // 키운 사진에서는 고른 행이 보이게 옮긴다
     if (a.left<b.left || a.right>b.right) f.scrollLeft+=a.left-b.left-(f.clientWidth-a.width)/2;
     if (a.top>b.bottom-40 || a.bottom<b.top+40) f.scrollTop+=a.top-b.top-20; } }
   document.querySelectorAll('.lines li').forEach(li=>li.classList.toggle('on', +li.dataset.k===k));
@@ -2423,8 +2426,9 @@ async function toJPEG(src, max){   // 그림을 긴 쪽 max 픽셀 안의 JPEG�
 async function reportPageJPEG(P){   // 지금 면 원문 사진 위에 판독기가 나눈 행 틀과 번호를 그린다
   const o=await toJPEG(P.full || await (await fetch(P.url)).blob(), 1800), sx=o.c.width/P.W, sy=o.c.height/P.H, g=o.g;
   g.lineWidth=Math.max(2,o.c.width/600); g.font=`bold ${Math.round(Math.max(14,o.c.width/70))}px sans-serif`; g.textAlign='center';
-  P.cols.forEach(([a,c],k)=>{ const [y0,y1]=(P.rows&&P.rows[k])||[P.t,P.bt]; g.strokeStyle=k%2?'#1f8a5c':'#d02020'; g.strokeRect(a*sx,y0*sy,(c-a)*sx,(y1-y0)*sy);
-    g.fillStyle=g.strokeStyle; g.fillText(String(k+1),(a+c)/2*sx,Math.max(18,y0*sy-6)); });
+  P.cols.forEach(([a,c],k)=>{ const [y0,y1]=(P.rows&&P.rows[k])||[P.t,P.bt]; g.strokeStyle=k%2?'#1f8a5c':'#d02020'; const sk=P.skew&&P.skew[k];
+    if (sk){ const [ct,cb,hw]=sk; g.beginPath(); g.moveTo((ct-hw)*sx,y0*sy); g.lineTo((ct+hw)*sx,y0*sy); g.lineTo((cb+hw)*sx,y1*sy); g.lineTo((cb-hw)*sx,y1*sy); g.closePath(); g.stroke(); } else g.strokeRect(a*sx,y0*sy,(c-a)*sx,(y1-y0)*sy);
+    g.fillStyle=g.strokeStyle; g.fillText(String(k+1),(sk?sk[0]:(a+c)/2)*sx,Math.max(18,y0*sy-6)); });
   return o.blob();
 }
 async function reportShot(file){
@@ -2483,7 +2487,7 @@ $('copyAll').onclick=()=>copyText(allText(), '전체 판독문을 복사했습�
 // ---------- 읽은 결과 보관: 브라우저에 자동 저장, 같은 파일을 다시 넣으면 이어서 ----------
 function snapshot(){
   // 아직 읽는 중인 면(행 일부만 읽음)은 저장하지 않는다. 이어서 할 때 그 면부터 다시 읽음
-  const pages=state.pages.filter(P=>!P.sample && !P._bg && !(state.running && P.status==='ok' && P.lines.length<(P.cols||[]).length)).map(P=>({no:P.no, side:P.side||'', split:P.split||null, srcW:P.srcW||P.W, W:P.W, H:P.H, t:P.t, bt:P.bt, cols:P.cols,
+  const pages=state.pages.filter(P=>!P.sample && !P._bg && !(state.running && P.status==='ok' && P.lines.length<(P.cols||[]).length)).map(P=>({no:P.no, side:P.side||'', split:P.split||null, srcW:P.srcW||P.W, W:P.W, H:P.H, t:P.t, bt:P.bt, cols:P.cols, ...(P.rows?{rows:P.rows}:{}), ...(P.skew&&P.skew.some(Boolean)?{skew:P.skew}:{}),
     lines:P.lines.map(l=>{ const o={text:l.text, orig:l.orig}; if (l.removed) o.removed=true; if (l.added) o.added=true; if (memoRanges(l).length){ o.memoTo=l.memoTo; o.memoAt=l.memoAt; } if (lowRanges(l).length){ o.lowOf=l.lowOf; o.lowAt=l.lowAt; } tyPrune(l); if (l.ty) o.ty=l.ty; if (P.spDone){ spEnsure(l); o.sp=l.sp; if (l.brk) o.brk=true; } return o; }), conf:P.conf||[], status:P.status, note:P.note||'', reveal:!!P.reveal, flipped:!!P.flipped, spDone:!!P.spDone, ...(P.spAuto?{spAuto:P.spAuto}:{}), ...(P.spChecked===false?{spChecked:false}:{}), ...(P.lost&&P.lost.length?{lost:P.lost}:{}), ...(P.checked?{checked:true}:{}), ...(P.tiers?{tiers:P.tiers}:{})}));
   const P=state.pages[state.cur], cur = P && !P.sample ? {no:P.no, side:P.side||''} : null;
   return {format:'bangakbon-ocr', version:1, src:state.name, model:runLabel(), made:new Date().toISOString(), fileKey:state.fileKey, size:state.file&&state.file.size||0, ...(cur?{cur}:{}), pages};
