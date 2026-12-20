@@ -123,7 +123,7 @@ docs/                   사용법과 화면 사진
 
 ## 자료와 권리
 
-- 프로그램 코드와 학습된 모델 파일(판독·언어·띄어쓰기 모델, 한자 병기 사전): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko)(출처 표시, 비영리). 저작권 김강은·류선희·이신영. 상업적으로 쓰려면 먼저 허락을 받아야 합니다([LICENSE](LICENSE)). 원자료 출처와 조건은 [NOTICE.md](NOTICE.md)에 있습니다.
+- 코드와 모델: [CC BY-NC 4.0](LICENSE)(출처 표시, 비영리). 상업적 이용은 먼저 허락을 받아 주세요.
 - 이용자가 고쳐 보낸 면 자료집: CC BY 4.0.
 - KOHICO 전사문, AI허브 원본 데이터, 장서각 전사문, 검증용 작품의 정답과 원문은 저장소에 넣지 않습니다.
 - 함께 쓰는 외부 모델과 프로그램: OpenOCR SVTRv2(Apache-2.0), NDLOCR-Lite(CC BY 4.0), ONNX Runtime Web(MIT), PDF.js(Apache-2.0), 우리말샘 뜻풀이(CC BY-SA 2.0 KR) 등. 자세한 조건은 [NOTICE.md](NOTICE.md)와 `web/licenses/`에 있습니다.
