@@ -32,6 +32,9 @@ print('web/contributors.html')
 # 한자 자동 병기 쪽 (판독기의 띄어쓴 글을 새 창에서 받는다)
 open(f'{H}/../hanja.html', 'w', encoding='utf-8').write(open(f'{H}/hanja.src.html', encoding='utf-8').read())
 print('web/hanja.html')
+# 판독기 안내 쪽(어떻게 읽나·정확도·자료와 저장). 첫 화면 머리의 '판독기 안내'에서 연다
+open(f'{H}/../about.html', 'w', encoding='utf-8').write(open(f'{H}/about.src.html', encoding='utf-8').read())
+print('web/about.html')
 # 미리 판독한 책 목록 (Colab 대량 판독 결과 .json을 web/pre에 넣으면 '고칠 면 하나 받기'가 엔진 없이 바로 띄운다)
 import glob, re
 P = f'{H}/../pre'

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>판독기 안내 · 한글 고소설 자동 판독기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eef0ec; --surface:#fbfcfa; --sunk:#e3e6e1; --ink:#1b1f24; --muted:#5b636b; --line:#cfd4ce;
+  --accent:#264a7c; --accent-soft:rgba(38,74,124,.12);
+  --f-display:"Gowun Batang","Noto Serif KR",serif;
+  --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171b; --surface:#1c2025; --sunk:#111418; --ink:#e4e7ea; --muted:#9aa3ab; --line:#30363d;
+  --accent:#8eb0e8; --accent-soft:rgba(142,176,232,.16); color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-ui);padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+a{color:var(--accent)}
+.back{font-size:.9rem}
+h1{font:700 1.8rem/1.25 var(--f-display);margin:12px 0 6px;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 20px;max-width:65ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:140px}
+.stat b{display:block;font:600 1.5rem/1.2 var(--f-ui);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:.82rem;background:var(--sunk)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+td.who{white-space:normal;word-break:break-all}
+.anon td.who{color:var(--muted)}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px;opacity:.7}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px;max-width:65ch}
+.msg{padding:16px;color:var(--muted)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 14px}
+section h2{font:600 1.05rem/1.3 var(--f-ui);margin:0 0 8px}
+section p{margin:0 0 8px;max-width:70ch}
+section p:last-child{margin-bottom:0}
+section b{font-weight:600}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px;font-size:.9rem}
+.credit{color:var(--muted);font-size:.86rem;border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+</style>
+<script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 한글 고소설 자동 판독기로 돌아가기</a>
+  <h1>판독기 안내</h1>
+  <p class="lede">한글 고소설 자동 판독기가 어떻게 읽는지, 얼마나 정확한지, 올린 자료를 어디로 보내고 어떻게 저장하는지 모아 두었어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
+  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료와 저장</a></nav>
+  <section id="how">
+    <h2>어떻게 읽나</h2>
+    <p>먼저 면을 세로 행으로 나눕니다. 경판본·완판본은 테두리선을 지우고 먹이 몰린 곳을 따라 나누고, 필사본은 행 찾기 모델(NDLOCR-Lite)로 행을 찾습니다. 그다음 행마다 판독 모델이 글자를 읽습니다. 판독문은 <b>한 줄이 판본 한 행</b>이고 오른쪽 행부터 차례로 놓입니다. 필사본 본문 사이의 두 줄 잔글씨(협주)는 〔 〕로 묶어 적습니다.</p>
+      <p class="lmonly">글자를 읽을 때 자모가 이어지는 빈도표(자모 7-gram)로 애매한 글자를 함께 고릅니다. 경판본과 완판본은 국립국어원 국어 역사 자료 말뭉치 2023에 전사된 방각본 29종 47권으로, 필사본은 AI 허브 옛한글 문자인식 학습용 데이터의 필사본 정답과 장서각 필사본 등의 전사로 만든 빈도표를 씁니다. 위에서 판본을 고르면 그 판본의 빈도표가 따로 설정하지 않아도 쓰이고, 빈도표를 얼마나 세게 반영할지도 판본마다 다르게 맞춰 두었습니다(필사본은 약하게).</p>
+  </section>
+  <section id="acc">
+    <h2>정확도</h2>
+    <p>학습에 쓰지 않은 작품에서 잰 글자 오류율은 <b>경판본 약 3.0%</b>(16종), <b>완판본 약 3.3%</b>(4종), <b>필사본 약 4.8%</b>(10종)입니다(판독 모델 p11, 언어 모델 보정 켬, 2026년 12월 17일). 작품과 원문 상태에 따라 1~10%로 차이가 나고, 판면이 흐리거나 상한 작품은 더 높습니다. 판독문은 검토용 초벌로 쓰세요.</p>
+      <p>지금 판독 모델은 공개 글자 인식 모델 SVTRv2(OpenOCR)를 바탕으로 경판 17종, AI허브 옛한글 목판본 약 14만 행, 장서각 국문장편소설 필사본 약 2만 9천 행을 다시 학습시키고, 원문과 정답이 함께 있는 작품 29종을 더 학습시킨 것입니다.</p>
+  </section>
+  <section id="data">
+    <h2>자료와 저장</h2>
+    <p>판독 위치가 <b>서버</b>(기본)이면 판독할 행 그림만 판독 서버(Modal, 미국)로 보내 읽고, 서버에는 저장하지 않습니다. 필사본은 행을 찾으려고 작게 줄인 흑백 면 그림도 보냅니다. 올린 파일 자체는 보내지 않습니다. 서버가 응답하지 않으면 저절로 내 컴퓨터에서 읽습니다.</p>
+      <p>판독 위치를 <b>내 컴퓨터</b>로 고르면 처음 한 번 판독 엔진(약 90MB, 필사본은 약 40MB 더)을 받아 이 브라우저 안에서만 읽고, 사진이 밖으로 나가지 않습니다.</p>
+      <p>판독문은 바로 고칠 수 있습니다. 고친 내용은 이 브라우저에 저절로 저장되어, 창을 닫았다가 같은 파일을 다시 올리면 이어서 볼 수 있습니다. 최근에 고친 파일 다섯 개는 원본 파일도 이 브라우저 안에만 보관해 두어서, 판독기 화면 위쪽 <b>최근 작업</b>에서 이름을 누르면 파일을 다시 고르지 않고 바로 이어 할 수 있어요(×로 지울 수 있음).</p>
+      <p>검수를 마친 면은 <b>학습용으로 보내기</b>를 누르면 면 사진과 고친 판독문이 이 판독기에 모이고, 다음 판 모델을 학습시킬 때 쓰입니다. 원문 표기 그대로, 띄어쓰기 없이 적어 주세요.</p>
+  </section>
+  <p class="credit">기획·제작 성균관대학교 국어국문학과 고전소설 연구실(김강은, 류선희, 이신영)<br>궁금한 점이나 의견은 <a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a>으로 보내 주세요.<br>자료: 국립중앙도서관 소장본(위키미디어 공용), 국립국어원 「국어 역사 자료 말뭉치 2023」, AI 허브 「옛한글 문자인식(OCR) 인공지능 학습용 데이터」, 장서각 국문장편소설 전사문, 국립국어원 21세기 세종계획 역사 말뭉치<br>글자 판독 모델은 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a>의 SVTRv2(Apache-2.0)를 옛한글로 다시 학습시킨 것이고, 필사본 행 찾기는 일본 국립국회도서관 <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0) 모델을 씁니다.<br>코드와 모델은 비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></p>
+</div>
+</body>
+</html>
