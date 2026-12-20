@@ -129,6 +129,34 @@ a{color:var(--accent)}
 .topnav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}
 .topnav a{color:var(--muted);text-decoration:none} .topnav a:hover,.topnav a[aria-current]{color:var(--ink)} .topnav a[aria-current]{font-weight:600}
 h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:clamp(1.8rem,3.6vw,2.4rem)}
+
+/* 오른쪽 칸 정리(12월 21일): 묶음마다 가는 선으로 나누고, 안내 글자는 화면 글꼴로 */
+.side{display:grid;gap:14px;align-content:start}
+.side .stat{margin:0;font-size:.86rem}
+.side .sec{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.side .sec:empty{display:none}
+.cmd{display:grid;gap:6px} .cmd label{font-size:.84rem;color:var(--muted);font-weight:600}
+.cmdrow{display:flex;gap:8px} .cmdrow input{flex:1 1 auto}
+.cmd input::placeholder{font-family:var(--f-ui);font-size:.95rem}
+details.ex{font-size:.84rem} details.ex summary{cursor:pointer;color:var(--muted)} details.ex p{margin:6px 0 0;line-height:1.9}
+details.ex code{font-size:.9rem;margin-right:2px;border:1px solid var(--line);background:var(--surface)}
+.hist span{font-family:var(--f-ui);font-size:.84rem}
+.hist:empty{display:none}
+.hist::before{content:'적용 중인 기준과 고친 내용';flex-basis:100%;font-size:.8rem;color:var(--muted);font-weight:600}
+.hist span{border-radius:8px;padding:3px 4px 3px 10px;line-height:1.45}
+.llmSec .bar:not(:has(button:not([hidden]))){display:none}
+.llmStrip{background:none;padding:0;display:grid;gap:6px;font-size:.86rem}
+.llmStrip[hidden]{display:none}
+.llmHead{display:flex;align-items:center;gap:8px} .llmHead b{font-weight:600} .llmHead .linkbtn{margin-left:auto;font-size:.84rem}
+.llmHead .dot{width:8px;height:8px;border-radius:50%;background:var(--ok,#2e7d32)}
+.llmNote{margin:0;color:var(--muted);font-size:.82rem}
+.llmStrip .chips button{font-family:var(--f-ui);font-size:.8rem;color:var(--ink)}
+.llmSec #llmRun,.llmSec #llmBack{font-size:.88rem;min-height:34px;padding:4px 12px}
+.llmSec #llmRun.pri{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
+.side details>summary{font-size:.86rem}
+.legend.sec{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:.82rem}
+.legend small{grid-column:1/-1;color:var(--muted)}
+.lg-auto{background:var(--autobg)} .lg-cand{border-bottom:2px dotted var(--cand)} .lg-llm{border-bottom:2px solid var(--cand)} .lg-pick{background:var(--candbg)}
 </style></head><body><div class="wrap">
 <header class="top"><a class="brand" href="./"><b>한글 고소설 자동 판독기</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
 <header>
@@ -204,15 +232,19 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
       </div>
     </div>
   </div>
-  <div class="card side" style="display:grid;gap:8px">
+  <div class="card side">
     <div class="llmTip" id="llmTip" hidden></div>
-    <div class="bar"><button id="llmRun" hidden title="본문과 사전 후보를 LLM에게 보내 문맥에 맞는 한자를 후보 안에서 고르게 해요. 고른 것은 파란 밑줄로 보여요(미리 달지는 않아요)">LLM으로 후보 고르기</button><button id="llmBack" hidden>LLM이 고른 것 지우기</button><span class="stat" id="stat"></span></div>
-    <form class="cmd" id="cmdForm" autocomplete="off"><label for="cmd">고칠 내용</label><input id="cmd" placeholder="예: 부인 → 夫人, 관직명은 모두 달아 줘"><button type="submit" class="pri" id="cmdOk" title="바로 적용해요. LLM이 풀이한 지시는 미리 보기로 보여 주고 적용을 눌러야 바뀌어요">확인</button></form>
-    <div class="llmStrip" id="llmStrip"></div>
-    <div class="ex">예: <code>부인 → 夫人</code> · <code>소져 병기 안 함</code> · <code>3쪽부터 왈 → 曰</code> · <code>동ᄒᆡ 슈 → 東海水</code>(띄어 쓴 말을 붙여 병기) · <code>듕향가졀 → 듕양가졀</code>(전사 오기 고치기, 원래 글자 뒤 [ ]에 남음) · <code>되돌리기</code>. 본문의 병기 자리나 표기를 누르면 칸에 들어가요.</div>
-    <div class="prev" id="prev" hidden></div>
-    <div class="hist" id="hist"></div>
-    <details id="llmBox"><summary>LLM으로 고치기 (선택, 내 API 키로)</summary>
+    <p class="stat" id="stat"></p>
+    <section class="sec">
+      <form class="cmd" id="cmdForm" autocomplete="off"><label for="cmd">고칠 내용</label><div class="cmdrow"><input id="cmd" placeholder="예: 부인 → 夫人"><button type="submit" class="pri" id="cmdOk" title="바로 적용해요. LLM이 풀이한 지시는 미리 보기로 보여 주고 적용을 눌러야 바뀌어요">확인</button></div></form>
+      <details class="ex"><summary>쓰는 법</summary><p>본문의 병기 자리나 표기를 누르면 이 칸에 들어가요. 누르면 칸에 들어가는 예:</p><p><code>부인 → 夫人</code> <code>소져 병기 안 함</code> <code>3쪽부터 왈 → 曰</code> <code>동ᄒᆡ 슈 → 東海水</code> 띄어 쓴 말을 붙여 병기 · <code>듕향가졀 → 듕양가졀</code> 전사 오기 고치기(원래 글자는 뒤 [ ]에 남음) · <code>되돌리기</code></p></details>
+      <div class="prev" id="prev" hidden></div>
+      <div class="hist" id="hist"></div>
+    </section>
+    <section class="sec llmSec">
+      <div class="llmStrip" id="llmStrip"></div>
+      <div class="bar"><button id="llmRun" hidden title="본문과 사전 후보를 LLM에게 보내 문맥에 맞는 한자를 후보 안에서 고르게 해요. 고른 것은 파란 밑줄로 보여요(미리 달지는 않아요)">LLM으로 후보 고르기</button><button id="llmBack" hidden>LLM이 고른 것 지우기</button></div>
+    <details id="llmBox"><summary>LLM 설정 (내 API 키)</summary>
       <div class="llm">
         <p>규칙으로 못 알아듣는 지시(예: <i>관직명으로 보이는 건 모두 달아 줘</i>)를 LLM에게 물어 지시로 바꿔요. 바꾼 지시도 먼저 미리 보기로 보여 주고, 적용은 직접 눌러야 해요.</p>
         <p class="warn">요금은 내 API 키 계정에 붙어요. 키는 이 브라우저에만 두고 판독기 쪽으로는 보내지 않아요.</p>
@@ -225,8 +257,11 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
         <small class="stat" id="llmMsg"></small>
       </div>
     </details>
+    </section>
+    <section class="sec">
     <details id="termBox"><summary>표기 목록 (많이 나온 순, 여기서 고쳐도 같아요)</summary><div class="terms" id="terms"></div></details>
-    <div class="legend"><span><b style="background:var(--autobg)">초록</b> 미리 단 병기(눌러서 끄기·바꾸기)</span><span><b style="border-bottom:2px dotted var(--cand)">파란 점선</b> 후보(흐린 한자는 미리 보기, 눌러서 확정·바꾸기)</span><span><b style="border-bottom:2px solid var(--cand)">파란 밑줄</b> LLM이 고른 후보</span><span><b style="background:var(--candbg)">파란 바탕</b> 고른 병기</span></div>
+    </section>
+    <div class="legend sec"><span><b class="lg-auto">초록</b> 미리 단 병기</span><span><b class="lg-cand">점선</b> 후보</span><span><b class="lg-llm">밑줄</b> LLM이 고른 후보</span><span><b class="lg-pick">파란 바탕</b> 고른 병기</span><small>모두 눌러서 끄거나 바꿀 수 있어요.</small></div>
   </div>
   <div class="main">
   <div id="docs" style="display:grid;gap:12px"></div>
@@ -754,7 +789,7 @@ const LLM_EX=['관직명으로 보이는 건 모두 달아 줘','사람 이름�
 function openLLM(){ const d=$('llmBox'); d.open=true; d.scrollIntoView({block:'nearest',behavior:'smooth'}); if (!$('llmOn').checked){ $('llmOn').checked=true; llmSave(); } setTimeout(()=>$('llmKey').focus(),200); }
 function renderStrip(){ const el=$('llmStrip'); if (!el) return; const ready=llmReady();
   el.innerHTML = ready
-    ? `<span>✨ ${esc(LLM_NAME[$('llmProv').value])} 연결됨 · 고칠 내용을 문장으로 써도 돼요</span><button type="button" class="go" data-a="set">설정</button><div class="chips">${LLM_EX.map(x=>`<button type="button" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
+    ? `<div class="llmHead"><span class="dot"></span><b>${esc(LLM_NAME[$('llmProv').value])} 연결됨</b><button type="button" class="linkbtn" data-a="set">설정</button></div><p class="llmNote">고칠 내용을 문장으로 써도 알아들어요. 예:</p><div class="chips">${LLM_EX.map(x=>`<button type="button" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
     : '';
   el.hidden=!ready;
   el.querySelectorAll('[data-a="set"]').forEach(b=>b.onclick=openLLM);
