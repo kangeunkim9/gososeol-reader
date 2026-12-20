@@ -113,7 +113,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
 .drop .big{font-weight:600}
 .drop .sub{color:var(--muted);font-size:.85rem}
-.drop .file{font-family:var(--f-mono);font-size:.82rem;color:var(--accent);word-break:break-all}
+.drop .file{font-family:var(--f-ui);font-size:.82rem;color:var(--accent);word-break:break-all}
 .opts{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
 .field{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
 .field input[type=number]{width:84px;font:500 .95rem var(--f-mono);padding:7px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
@@ -132,7 +132,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 /* 쪽 목록 */
 .pages{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.pages button{font:500 .8rem var(--f-mono);padding:6px 10px;min-height:32px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pages button{font:500 .85rem var(--f-ui);font-variant-numeric:tabular-nums;padding:6px 10px;min-height:32px;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .pages button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .pages button .n{opacity:.7}
 .pages button.empty{color:var(--muted)}
@@ -1911,15 +1911,18 @@ async function renderMine(){
 }
 $('myPagesBtn').onclick=async()=>{ const box=$('myPages'), open=box.hidden; box.hidden=!open; $('myPagesBtn').setAttribute('aria-expanded', String(open)); if (open) await renderMine(); };
 // 두 면 나눈 곳 고치기: 펼친 사진 위에 세로선을 끌어 옮기고, 그 쪽을 다시 읽는다
-async function openSplit(P){
+async function openSplit(P, reread){
   if (state.running) return;
+  const imp=state.imp; state.imp=null;   // 저장해 둔 작업을 열었을 때도 지금 파일에서 펼친 사진을 꺼내 보인다
+  try {
   let g=null; for await (const [no,gg] of pagesOf(state.file,P.no,P.no)){ g=gg; break; }
   if (!g) return;
+  if (reread && !P.split && g.w<=g.h*1.15){ await rereadPage(P); return; }
   const url=await previewURL(g); let x = P.split ? (P.side==='오른쪽' ? P.split[0] : P.split[1]) : Math.round(g.w/2);
   const dlg=document.createElement('div'); dlg.className='splitdlg';
-  dlg.innerHTML=`<div class="box" role="dialog" aria-label="두 면 나눈 곳 고치기"><p><b>${esc(String(P.no))}쪽</b> 두 면 사이에 선을 맞춰 주세요. 선을 끌거나 사진을 누르면 옮겨집니다. 이 쪽의 판독문과 고친 내용은 새로 읽은 것으로 바뀝니다.</p>
+  dlg.innerHTML=`<div class="box" role="dialog" aria-label="두 면 나눈 곳 고치기"><p><b>${esc(String(P.no))}쪽</b> ${reread?'다시 읽기 전에 두 면을 가른 자리가 맞는지 확인해 주세요. 맞으면 그대로 다시 읽고, 틀렸으면 선을 끌거나 사진을 눌러 두 면 사이로 옮기세요. 전에 고친 곳은 새 판독문 위에 옮겨 붙여요.':'두 면 사이에 선을 맞춰 주세요. 선을 끌거나 사진을 누르면 옮겨집니다. 이 쪽의 판독문과 고친 내용은 새로 읽은 것으로 바뀝니다.'}</p>
   <div class="stage"><img src="${url}" width="${g.w}" height="${g.h}" alt="펼친 면 사진"><svg viewBox="0 0 ${g.w} ${g.h}" preserveAspectRatio="none"><line id="spl" x1="${x}" x2="${x}" y1="0" y2="${g.h}"/></svg></div>
-  <div class="acts"><button class="primary" type="button" data-a="go">이 자리로 다시 읽기</button><button type="button" data-a="one">나누지 않고 한 면으로</button><button type="button" data-a="x">닫기</button></div></div>`;
+  <div class="acts"><button class="primary" type="button" data-a="go">${reread?'이 자리로 나눠 다시 읽기':'이 자리로 다시 읽기'}</button><button type="button" data-a="one">나누지 않고 한 면으로</button><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(dlg);
   const st=dlg.querySelector('.stage'), ln=dlg.querySelector('#spl');
   const move=e=>{ const r=st.getBoundingClientRect(); x=Math.round(Math.max(0.05,Math.min(0.95,(e.clientX-r.left)/r.width))*g.w); ln.setAttribute('x1',x); ln.setAttribute('x2',x); };
@@ -1928,7 +1931,9 @@ async function openSplit(P){
   const close=()=>dlg.remove();
   dlg.addEventListener('click',async e=>{ const a=e.target.dataset && e.target.dataset.a; if (!a) return;
     if (a==='x'){ close(); return; }
-    (state.splitAt=state.splitAt||{})[P.no] = a==='one' ? 0 : x; close(); gc('두면나누기고침'); await run(P.no); });
+    (state.splitAt=state.splitAt||{})[P.no] = a==='one' ? 0 : x; close(); gc(reread?'판독다시하기':'두면나누기고침');
+    const im=state.imp; state.imp=null; try { await run(P.no); } finally { if (im) state.imp=im; } });
+  } finally { if (imp && !state.imp) state.imp=imp; }
 }
 // 두 면이 나란히 찍힌 사진은 오른쪽 면부터 따로 읽는다
 // ---------- 필사본 행 찾기: NDLOCR-Lite 레이아웃 모델(DEIMv2)로 펼친 사진 전체에서 행 상자를 찾는다 ----------
@@ -2090,13 +2095,14 @@ function renderCurrent(partial){
   body.innerHTML = (P.status==='nomatch' ? '<div class="notice">표지나 빈 면처럼 보이는 면입니다. 본문이 맞다면 고쳐서 보내 주세요.</div>' : '');
   if (P.flipped) body.insertAdjacentHTML('afterbegin', '<div class="notice">좌우가 뒤집혀 스캔된 면이라 바로 돌려서 읽었어요. 왼쪽 사진도 돌린 모습이에요.</div>');
   if (P.small) body.insertAdjacentHTML('afterbegin', '<div class="notice">사진이 작아서(면 너비 700픽셀 미만) 행을 잘못 나누거나 글자를 많이 틀릴 수 있어요. 더 큰 원본 사진이나 PDF를 넣으면 훨씬 잘 읽어요.</div>');
+  let carryNote=null;
   if (P.carried || (P.lost && P.lost.length)){
     const c=P.carried||{moved:0,same:0,lost:P.lost.length}, d=document.createElement('div'); d.className='notice carried';
     d.innerHTML=`다시 읽으면서 전에 고친 곳 ${c.moved}군데를 새 판독문에 옮겼어요${c.same?`(새 판독이 이미 같게 읽은 곳 ${c.same}군데)`:''}.`+
       ((P.lost&&P.lost.length)?` 자리를 찾지 못한 고침 ${P.lost.length}군데는 아래에 남겨 뒀어요. 판본을 보고 직접 고쳐 주세요.<ul>${P.lost.map(x=>`<li>전 ${x.line}행 ${esc(x.ctx||'')}: <del>${esc(x.from||'')}</del> → <ins>${esc(x.to||'')}</ins></li>`).join('')}</ul>`:'')+
       ' <button type="button" class="carryOk">확인, 알림 닫기</button>';
     d.querySelector('.carryOk').onclick=()=>{ delete P.carried; delete P.lost; state.dirty=true; renderCurrent(); };
-    body.appendChild(d);
+    carryNote=d; body.appendChild(d);   // 띄어쓴 글 칸을 보일 때는 그 위로 옮긴다(판독문을 접어 두어도 보이게)
   }
   if (P.adapted && (P.adapted.redo || P.adapted.memo)){
     const A=P.adapted, d=document.createElement('div'); d.className='notice';
@@ -2141,16 +2147,15 @@ function renderCurrent(partial){
   tools.append(add,addB,hint); body.appendChild(tools);
   // 면 전체에 대한 것(두 면 나누기·다시 읽기·비고)은 띄어쓴 글 바로 아래에 둔다
   const ptools=document.createElement('div'); ptools.className='linetools pagetools'; ptools.append(lab);
-  if ((P.split || P.W>P.H*1.15) && !state.imp && state.file){
-    const sb=document.createElement('button'); sb.type='button'; sb.textContent='두 면 나눈 곳 고치기'; sb.title='펼친 면을 두 쪽으로 가른 자리가 틀렸으면 가운데 선을 옮겨 이 쪽을 다시 읽습니다';
-    sb.onclick=()=>openSplit(P); ptools.prepend(sb);
-  }
   if (state.file && !P.sample){
     const rb=document.createElement('button'); rb.type='button'; rb.textContent='이 면 판독 다시 하기';
     rb.title='판독문이 이상하게 나왔을 때 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요';
-    rb.onclick=()=>{ if (state.running){ setMsg('지금 읽는 중이에요. 다 읽은 뒤에 다시 눌러 주세요.'); return; } rereadPage(P); }; ptools.insertBefore(rb, lab);
+    const spread = !!(P.split || P.side || P.W>P.H*1.15);   // 펼친 면(두 쪽이 한 사진에)이면 다시 읽기 전에 두 면 나눈 자리를 함께 확인한다
+    if (spread) rb.title='두 면을 가른 자리를 먼저 확인한 뒤 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요';
+    rb.onclick=()=>{ if (state.running){ setMsg('지금 읽는 중이에요. 다 읽은 뒤에 다시 눌러 주세요.'); return; } spread ? openSplit(P,true) : rereadPage(P); }; ptools.insertBefore(rb, lab);
   }
   renderCtx(P);
+  if (carryNote) $('spBody').appendChild(carryNote);
   $('spBody').appendChild(spacedSection(P)); $('spBody').appendChild(ptools); $('spPanel').hidden=false;
   if (!P.spDone && !P.sample && !P.spBusy && !P.spErr && !(state.running && P.lines.length<P.cols.length)) spAuto(P);
   if (active>=0) select(active,false);
@@ -3149,7 +3154,9 @@ function renderTrain(){
     $('sendTrain').textContent = d ? '고친 내용으로 다시 보내기' : '검수 끝, 학습용으로 보내기';
     const sentAt = d ? `<span class="done">학습용으로 보냈습니다</span> (${new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}, 고친 행 ${d.lines.filter(lchg).length}개). ` : '';
     $('trainHint').innerHTML = d ? sentAt + (step ? '더 고쳤다면 다음 면으로 넘어갈 때 다시 보내요.' : '더 고쳤다면 다시 보내 주세요.')
-      : `${step ? '모든 행을 확인한 뒤 다음 면으로 넘겨 주세요. 넘어갈 때 학습용으로 보내요.' : '모든 행을 확인한 뒤 보내 주세요.'} <b>고치지 않은 행도 맞는 것으로 학습</b>합니다. 읽을 수 없는 글자는 □, 반복 부호는 〃로 적어 주세요.${n?` 지금 고친 행 ${n}개.`:''}`;
+      : step ? '' : `모든 행을 확인한 뒤 보내 주세요. <b>고치지 않은 행도 맞는 것으로 학습</b>합니다. 읽을 수 없는 글자는 □, 반복 부호는 〃로 적어 주세요.${n?` 지금 고친 행 ${n}개.`:''}`;
+    $('trainHint').hidden = !$('trainHint').innerHTML;   // 한 면씩 넘길 때는 안내 줄을 없앤다(□·〃는 '치는 법'에 있음)
+    if (step && [...bar.children].every(c=>c.hidden || !c.textContent.trim() && !c.matches('input'))) bar.hidden=true;   // 보일 것이 없으면 띠째 숨긴다
   }
   renderStep();
   if (DB || CFG.inbox){ let pages=0, lines=0; for (const d of SENT.values()){ pages++; lines+=(d.lines||[]).length; } $('trainCount').textContent = pages ? `${DB?'학습용으로 모은 면':'이번에 보낸 면'} ${pages}면, 행 ${lines}개` : ''; }
