@@ -43,7 +43,7 @@ td.who{white-space:normal;word-break:break-all}
 .note{color:var(--muted);font-size:.85rem;margin-top:14px;max-width:65ch}
 .msg{padding:16px;color:var(--muted)}
 
-/* D안 모양(12월 20일): 판독기 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
+/* D안 모양(12월 20일): 고소설 OCR 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:6px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--ink);text-decoration:none}
 .brand b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em} .brand small{color:var(--muted);font-size:.84rem}
@@ -60,9 +60,9 @@ p,li,dd,summary{text-wrap:pretty}
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html" aria-current="page">함께 고친 사람들</a></nav></header>
+  <header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">고소설 OCR 안내</a><a href="contributors.html" aria-current="page">함께 고친 사람들</a></nav></header>
   <h1>함께 고친 사람들</h1>
-  <p class="lede">판독기가 읽은 방각본 면을 직접 고쳐 보내 주신 분들입니다. 보내 주신 면은 다음 판독 모델을 학습시키는 데 쓰입니다. 고맙습니다.</p>
+  <p class="lede">고소설 OCR이 읽은 방각본 면을 직접 고쳐 보내 주신 분들입니다. 보내 주신 면은 다음 판독 모델을 학습시키는 데 쓰입니다. 고맙습니다.</p>
   <div class="stats" id="stats" hidden>
     <div class="stat"><b id="sPages">0</b><span>모인 면</span></div>
     <div class="stat"><b id="sLines">0</b><span>고친 행</span></div>
@@ -74,7 +74,7 @@ p,li,dd,summary{text-wrap:pretty}
       <tbody id="rows"><tr><td colspan="5" class="msg">불러오는 중…</td></tr></tbody>
     </table>
   </div>
-  <p class="note">판독기에서 학습용으로 보낼 때 이름 칸에 적은 이름이 여기에 올라갑니다. 이름을 적고 보낸 면의 고친 판독문은 공개 자료(CC BY 4.0)로 내놓을 수 있고, 그때 기여자로 함께 올립니다. 이름을 비우고 보낸 면은 '이름 없이 보내 주신 분들'에 모아 셉니다. 고친 행은 판독기가 읽은 것과 달라진 행과 새로 넣은 행을 센 것입니다. 이름을 내리고 싶으시면 판독기 아래 '문제 알리기'로 알려 주세요.</p>
+  <p class="note">고소설 OCR에서 학습용으로 보낼 때 이름 칸에 적은 이름이 여기에 올라갑니다. 이름을 적고 보낸 면의 고친 판독문은 공개 자료(CC BY 4.0)로 내놓을 수 있고, 그때 기여자로 함께 올립니다. 이름을 비우고 보낸 면은 '이름 없이 보내 주신 분들'에 모아 셉니다. 고친 행은 고소설 OCR이 읽은 것과 달라진 행과 새로 넣은 행을 센 것입니다. 이름을 내리고 싶으시면 고소설 OCR 아래 '문제 알리기'로 알려 주세요.</p>
 </div>
 <script>
 const INBOX = '__INBOX__';

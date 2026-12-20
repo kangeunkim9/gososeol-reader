@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-/* 옛한글 고소설 OCR의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 판독기 본 화면과 같은 색·글꼴을 쓴다 */
+/* 옛한글 고소설 OCR의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 고소설 OCR 본 화면과 같은 색·글꼴을 쓴다 */
 @font-face{font-family:"고소설 옛한글";src:url(oldhangul.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* 본명조(Noto Serif CJK KR, OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 명조로(12월 21일 저장소 주인이 고름) */
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
@@ -122,7 +122,7 @@ a{color:var(--accent)}
 .aboutnote{color:var(--muted);font-size:.85rem;margin:16px 0 0}
 .aboutnote a{color:var(--accent)}
 
-/* D안 모양(12월 20일): 판독기 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
+/* D안 모양(12월 20일): 고소설 OCR 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:6px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--ink);text-decoration:none}
 .brand b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em} .brand small{color:var(--muted);font-size:.84rem}
@@ -163,10 +163,10 @@ body{word-break:keep-all;overflow-wrap:break-word}
 p,li,dd,summary{text-wrap:pretty}
 .sub,details p{max-width:none}
 </style></head><body><div class="wrap">
-<header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
+<header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">고소설 OCR 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
 <header>
   <h1>한자 자동 병기</h1>
-  <p class="sub">판독기에서 넘겨받은 띄어쓴 글에 한자를 제안해요. 초록은 확신이 높아 미리 단 것, 파란 점선은 후보만 있는 것이에요. 한 곳은 눌러서 바꾸고, 같은 표기를 한꺼번에 고칠 때는 '고칠 내용' 칸에 <b>부인 → 夫人</b>처럼 쓰거나 표기 목록을 쓰세요. 띄어쓰기가 틀려 나뉜 말은 두 말을 끌어 골라 <b>붙여 쓰기</b>를 누르거나 면 이름 옆 <b>띄어쓰기 고치기</b>로 고쳐요(고른 병기는 그대로 남아요). 다 고르면 결과를 저장하거나 복사하세요.</p>
+  <p class="sub">고소설 OCR에서 넘겨받은 띄어쓴 글에 한자를 제안해요. 초록은 확신이 높아 미리 단 것, 파란 점선은 후보만 있는 것이에요. 한 곳은 눌러서 바꾸고, 같은 표기를 한꺼번에 고칠 때는 '고칠 내용' 칸에 <b>부인 → 夫人</b>처럼 쓰거나 표기 목록을 쓰세요. 띄어쓰기가 틀려 나뉜 말은 두 말을 끌어 골라 <b>붙여 쓰기</b>를 누르거나 면 이름 옆 <b>띄어쓰기 고치기</b>로 고쳐요(고른 병기는 그대로 남아요). 다 고르면 결과를 저장하거나 복사하세요.</p>
 </header>
 
 <section class="card" id="dictCard" hidden>
@@ -181,7 +181,7 @@ p,li,dd,summary{text-wrap:pretty}
   <div class="bar" id="resumeBar" hidden><span class="stat" id="resumeMsg"></span><button type="button" id="resumeNew">처음부터 다시 하기</button></div>
   <div class="bar" id="newPasteBar" hidden><button type="button" id="newPaste">다른 글 붙여 넣기</button></div>
   <div id="pasteBox" hidden>
-    <p>판독기에서 '한자 자동 병기'를 누르면 띄어쓴 글이 여기로 넘어와요. 다른 글을 쓰려면 띄어 쓴 옛한글 본문을 붙여 넣으세요.</p>
+    <p>고소설 OCR에서 '한자 자동 병기'를 누르면 띄어쓴 글이 여기로 넘어와요. 다른 글을 쓰려면 띄어 쓴 옛한글 본문을 붙여 넣으세요.</p>
     <input id="inpName" placeholder="작품 이름(예: 유이양문록 권11). 저장할 때 파일 첫 줄과 이름이 돼요" style="width:100%;margin-bottom:6px" aria-label="작품 이름">
     <textarea id="inp" spellcheck="false" aria-label="띄어 쓴 본문"></textarea>
     <div class="bar" style="margin-top:8px"><button class="pri" id="goPaste">병기 제안 받기</button></div>
@@ -196,23 +196,23 @@ p,li,dd,summary{text-wrap:pretty}
     <li><b>Top up</b>(충전)에서 돈을 먼저 넣어요. 잔액이 없으면 키가 있어도 쓸 수 없어요(‘잔액 부족’ 오류).</li>
     <li><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">API keys</a>에서 <b>Create new API key</b>를 눌러 이름을 붙이고 만들어요.</li>
     <li>나온 키(<code>sk-</code>로 시작)를 바로 복사해요. 이때 한 번만 보여요. 잃어버리면 새로 만들면 돼요.</li>
-    <li>판독기의 키 칸에 붙여 넣고 <b>시작</b>을 눌러요.</li></ol></div>
+    <li>고소설 OCR의 키 칸에 붙여 넣고 <b>시작</b>을 눌러요.</li></ol></div>
   <div class="khBody" data-p="anthropic" hidden><ol>
     <li><a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>에 들어가 가입하고 로그인해요. claude.ai 채팅과는 다른 개발자용 사이트예요.</li>
     <li><b>Billing</b>(결제)에서 크레딧을 먼저 충전해요. 잔액이 없으면 쓸 수 없어요.</li>
     <li><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">API keys</a>에서 <b>Create Key</b>를 눌러 만들어요.</li>
     <li>나온 키(<code>sk-ant-</code>로 시작)를 바로 복사해요. 이때 한 번만 보여요.</li>
-    <li>판독기에서 회사를 <b>Claude</b>로 고르고 키를 붙여 넣은 뒤 <b>시작</b>을 눌러요.</li></ol></div>
-  <p class="khNote">키는 비밀번호처럼 다뤄 주세요. 판독기는 키를 이 브라우저에만 두고 판독기 쪽으로 보내지 않아요. 요금은 키 계정에 붙어요. 회사 화면의 메뉴 이름은 바뀔 수 있어요.</p>
+    <li>고소설 OCR에서 회사를 <b>Claude</b>로 고르고 키를 붙여 넣은 뒤 <b>시작</b>을 눌러요.</li></ol></div>
+  <p class="khNote">키는 비밀번호처럼 다뤄 주세요. 고소설 OCR은 키를 이 브라우저에만 두고 고소설 OCR 쪽으로 보내지 않아요. 요금은 키 계정에 붙어요. 회사 화면의 메뉴 이름은 바뀔 수 있어요.</p>
 </dialog>
 <section id="work" hidden>
   <div class="card choose" id="choose" hidden>
     <h3>한자를 어떻게 달까요?</h3>
     <div class="opts">
       <div class="opt">
-        <b>판독기 사전으로만 달기 <span class="tag">무료</span></b>
+        <b>고소설 OCR 사전으로만 달기 <span class="tag">무료</span></b>
         <dl class="optd">
-          <dt>판독기 사전</dt><dd>21세기 세종계획 역사 말뭉치 등 옛 한글 자료에서 사람이 한자를 단 약 16만 곳을 모아 만든 사전이에요. 성어는 우리말샘·libhangul 사전을 더했어요.</dd>
+          <dt>고소설 OCR 사전</dt><dd>21세기 세종계획 역사 말뭉치 등 옛 한글 자료에서 사람이 한자를 단 약 16만 곳을 모아 만든 사전이에요. 성어는 우리말샘·libhangul 사전을 더했어요.</dd>
           <dt>하는 일</dt><dd>지명·관직·성어처럼 확실한 말은 미리 달고(<b>초록</b>), 나머지 한자어는 후보만 보여 줘요(<b>파란 점선</b>). 눌러서 고르면 돼요.</dd>
           <dt>좋은 점</dt><dd>무료이고 키가 필요 없어요. 본문이 내 브라우저 밖으로 나가지 않아요.</dd>
           <dt>아쉬운 점</dt><dd>문맥을 보지 않아서, 소리가 같은 한자어(부인: 夫人/婦人)는 어느 쪽인지 고르지 못해요.</dd>
@@ -252,7 +252,7 @@ p,li,dd,summary{text-wrap:pretty}
     <details id="llmBox"><summary>LLM 설정 (내 API 키)</summary>
       <div class="llm">
         <p>규칙으로 못 알아듣는 지시(예: <i>관직명으로 보이는 건 모두 달아 줘</i>)를 LLM에게 물어 지시로 바꿔요. 바꾼 지시도 먼저 미리 보기로 보여 주고, 적용은 직접 눌러야 해요.</p>
-        <p class="warn">요금은 내 API 키 계정에 붙어요. 키는 이 브라우저에만 두고 판독기 쪽으로는 보내지 않아요.</p>
+        <p class="warn">요금은 내 API 키 계정에 붙어요. 키는 이 브라우저에만 두고 고소설 OCR 쪽으로는 보내지 않아요.</p>
         <div class="bar"><label><input type="checkbox" id="llmOn"> LLM 쓰기</label>
           <select id="llmProv" aria-label="LLM 회사"><option value="deepseek">DeepSeek</option><option value="anthropic">Anthropic (Claude)</option></select>
           <input id="llmModel" aria-label="모델 이름" size="18">
@@ -278,7 +278,7 @@ p,li,dd,summary{text-wrap:pretty}
   </div>
 </section>
 
-<p class="aboutnote">이 기능에 대한 설명(두 가지 달기 방법, 화면 색, 병기 기준, 얼마나 맞나)은 <a href="about.html#hanja" target="_blank" rel="noopener">판독기 안내</a>에 있어요. <span id="glossNote" hidden>낱말 뜻풀이: 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR).</span> 사전 출처: <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a> · <a href="./">판독기로 돌아가기</a></p>
+<p class="aboutnote">이 기능에 대한 설명(두 가지 달기 방법, 화면 색, 병기 기준, 얼마나 맞나)은 <a href="about.html#hanja" target="_blank" rel="noopener">고소설 OCR 안내</a>에 있어요. <span id="glossNote" hidden>낱말 뜻풀이: 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR).</span> 사전 출처: <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a> · <a href="./">고소설 OCR로 돌아가기</a></p>
 <div id="pop" hidden></div>
 <button type="button" id="selPut" hidden></button>
 </div>
@@ -407,7 +407,7 @@ function annotate(text, pi){
   return frag;
 }
 let IN=null;
-// st: 이어서 할 작업(띄어쓰기를 고친 뒤 다시 그릴 때, 판독기에 다녀왔을 때). 지시·직접 고른 병기를 다시 얹는다
+// st: 이어서 할 작업(띄어쓰기를 고친 뒤 다시 그릴 때, 고소설 OCR에 다녀왔을 때). 지시·직접 고른 병기를 다시 얹는다
 function render(st){
   S=[]; CMDS=[]; MAN=new Map(); const docs=$('docs'); docs.innerHTML='';
   IN.pages.forEach((pg,pi)=>{ pg.no = pg.no || +((pg.label||'').match(/(\d+)\s*쪽/)||[])[1] || pi+1; });
@@ -449,7 +449,7 @@ function restoreWork(st){
     if (k==null){ lost++; continue; } used.add(k); MAN.set(k,{on:m.on, val:m.val, t:++TICK}); if (m.val && !S[k].opts.includes(m.val)) S[k].opts=[...S[k].opts, m.val]; }
   RESTORED={cmds:st.cmds.filter(c=>!c.std).length, man:st.man.length-lost, lost}; }
 let RESTORED=null;
-// 판독기에서 같은 글을 다시 넘겨받았는지 알아보는 열쇠: 작품 이름, 면 이름, 첫 면 앞 글자(띄어쓰기 뺌)
+// 고소설 OCR에서 같은 글을 다시 넘겨받았는지 알아보는 열쇠: 작품 이름, 면 이름, 첫 면 앞 글자(띄어쓰기 뺌)
 function workKey(){ return [IN.name||'', IN.pages.map(p=>p.label||'').join('/'), nsG(IN.pages[0]?IN.pages[0].text:'').slice(0,40).join('')].join('|'); }
 const WORK_KEY='bangakbon-reader:hanja-work';
 let saveT=0;
@@ -801,7 +801,7 @@ function renderStrip(){ const el=$('llmStrip'); if (!el) return; const ready=llm
   el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ $('cmd').value=b.dataset.x; $('cmd').focus(); });
   $('llmRun').hidden=!ready; $('llmRun').classList.toggle('pri', ready && !LLMSP); renderTip(); }
 // 맨 위 권하기: 한자 병기는 LLM으로 처음부터 달아야 잘 된다(유이양문록 권11 시험). LLM으로 단 뒤에는 숨긴다
-// 처음에 고르기: DeepSeek(LLM)으로 달지, 판독기 사전으로만 달지. 고르기 전에는 작업 칸을 감춘다
+// 처음에 고르기: DeepSeek(LLM)으로 달지, 고소설 OCR 사전으로만 달지. 고르기 전에는 작업 칸을 감춘다
 let CHOICE=null;
 function renderTip(){ const show=!CHOICE && !LLMSP && !LLMRUN;
   $('choose').hidden=!show; $('work').classList.toggle('choosing', show); const t=$('llmTip'); if (t) t.hidden=true; }
@@ -953,7 +953,7 @@ $('llmBack').onclick=()=>{ const st=workSnap(); LLMSP=null; $('llmBack').hidden=
 $('cmdForm').onsubmit=e=>{ e.preventDefault(); if ($('cmd').value.trim()) preview($('cmd').value, false, true); };   // 확인(또는 Enter): 규칙으로 알아들은 지시는 바로 적용, LLM이 풀이한 지시는 보여 주고 적용을 받는다
 document.querySelectorAll('.ex code').forEach(c=>c.onclick=()=>{ $('cmd').value=c.textContent; $('cmd').focus(); });
 $('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText($('out').value); $('copied').textContent='복사했어요.'; }catch(e){ $('out').focus(); $('out').select(); $('copied').textContent='선택해 두었어요. Ctrl+C로 복사하세요.'; } };
-// 검수한 병기를 학습용으로 보내기(판독기가 넘겨준 학습 자료 창구로). 글만 보낸다
+// 검수한 병기를 학습용으로 보내기(고소설 OCR이 넘겨준 학습 자료 창구로). 글만 보낸다
 async function sendHanja(){
   const b=$('sendHj'), st=$('sendStat'); b.disabled=true; st.textContent='보내는 중…';
   try {
@@ -968,13 +968,13 @@ async function sendHanja(){
 }
 $('sendHj').onclick=sendHanja;
 $('save').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain;charset=utf-8'})); a.download=`${IN.name||'판독'}_한자병기.txt`; document.body.appendChild(a); a.click(); a.remove(); $('copied').textContent='저장했어요.'; };
-$('goPaste').onclick=()=>{ const t=$('inp').value.trim(); if (!t) return; const old=IN||{};   // 판독기에서 넘겨받은 이름은 쓰지 않는다(붙여 넣은 글과 다른 작품일 수 있어서). 보내기 창구는 그대로 쓴다
+$('goPaste').onclick=()=>{ const t=$('inp').value.trim(); if (!t) return; const old=IN||{};   // 고소설 OCR에서 넘겨받은 이름은 쓰지 않는다(붙여 넣은 글과 다른 작품일 수 있어서). 보내기 창구는 그대로 쓴다
   IN={name:$('inpName').value.trim(), pages:[{label:'', text:t}], inbox:old.inbox||'', from:old.from||''}; $('pasteBox').hidden=true; $('srcTitle').textContent='붙여 넣은 글'; $('srcInfo').textContent=`${IN.name||'이름 없음'} · ${G(t.replace(/\s/g,'')).length.toLocaleString()}자`; LLMSP=null; resume(); };
 $('resumeNew').onclick=()=>{ try { const all=JSON.parse(localStorage.getItem(WORK_KEY)||'{}'); delete all[workKey()]; localStorage.setItem(WORK_KEY, JSON.stringify(all)); } catch(e){}
   try { const raw=localStorage.getItem(IN_KEY), d=raw&&JSON.parse(raw); if (d && d.made===IN.made && d.pages && d.pages.length===IN.pages.length) IN.pages.forEach((p,i)=>{ p.text=d.pages[i].text; }); } catch(e){}   // 넘겨받은 띄어쓰기로
   LLMSP=null; CHOICE=null; $('llmBack').hidden=true; $('resumeBar').hidden=true; render(); renderTip(); renderStrip(); };
 $('newPaste').onclick=()=>{ $('pasteBox').hidden=false; $('inpName').value=''; $('inp').focus(); };
-// 전에 이 글로 하던 병기가 있으면 이어서 연다(판독기에서 띄어쓰기를 고치고 다시 넘겨받아도). 같은 넘겨받기면 이 창에서 고친 띄어쓰기도 그대로
+// 전에 이 글로 하던 병기가 있으면 이어서 연다(고소설 OCR에서 띄어쓰기를 고치고 다시 넘겨받아도). 같은 넘겨받기면 이 창에서 고친 띄어쓰기도 그대로
 function resume(){
   const st=loadWork(); $('resumeBar').hidden=true;
   if (!st || !st.cmds || st.texts.length!==IN.pages.length){ render(); return; }
@@ -984,7 +984,7 @@ function resume(){
   CHOICE = st.choice || (LLMSP ? 'llm' : null);
   render(st); renderTip(); if (LLMSP) $('llmBack').hidden=false;
   const r=RESTORED||{cmds:0,man:0,lost:0}; RESTORED=null;
-  $('resumeMsg').textContent=`전에 하던 병기를 이어서 열었어요(지시 ${r.cmds}개, 직접 고른 병기 ${r.man}곳${LLMSP?', LLM이 고른 후보':''})`+(same?'.':'. 판독기에서 새로 넘겨받은 글에 맞췄어요.')+(r.lost?` 자리를 찾지 못한 병기 ${r.lost}곳은 빠졌어요.`:'');
+  $('resumeMsg').textContent=`전에 하던 병기를 이어서 열었어요(지시 ${r.cmds}개, 직접 고른 병기 ${r.man}곳${LLMSP?', LLM이 고른 후보':''})`+(same?'.':'. 고소설 OCR에서 새로 넘겨받은 글에 맞췄어요.')+(r.lost?` 자리를 찾지 못한 병기 ${r.lost}곳은 빠졌어요.`:'');
   $('resumeBar').hidden=false; }
 // ---- 시작 ----
 function start(){

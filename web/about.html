@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>판독기 안내 · 옛한글 고소설 OCR</title>
+<title>고소설 OCR 안내 · 옛한글 고소설 OCR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -78,7 +78,7 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
 .two ul{padding-left:1.1em}
 .sw{display:inline-block;padding:0 4px;border-radius:3px}
 
-/* D안 모양(12월 20일): 판독기 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
+/* D안 모양(12월 20일): 고소설 OCR 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:6px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--ink);text-decoration:none}
 .brand b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em} .brand small{color:var(--muted);font-size:.84rem}
@@ -90,15 +90,15 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
 body{word-break:keep-all;overflow-wrap:break-word}
 p,li,dd,summary{text-wrap:pretty}
 .lede,.note,section p{max-width:none}
-.srcs{display:grid;gap:3px}.srcs i{font-style:normal;color:var(--muted);display:inline-block;min-width:5.5em}
+.srcs{display:grid;gap:3px}.srcs b{font-weight:600}
 </style>
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html" aria-current="page">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
-  <h1>판독기 안내</h1>
-  <p class="lede">판독기가 어떻게 읽는지, 얼마나 맞히는지, 올린 자료가 어디로 가는지 정리했어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
+  <header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html" aria-current="page">고소설 OCR 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
+  <h1>고소설 OCR 안내</h1>
+  <p class="lede">고소설 OCR이 어떻게 읽는지, 얼마나 맞히는지, 올린 자료가 어디로 가는지 정리했어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
   <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a> · <a href="#team">만든 사람들</a></nav>
 
   <section id="how">
@@ -144,16 +144,16 @@ p,li,dd,summary{text-wrap:pretty}
     <h2>저장</h2>
     <ul class="pts">
       <li>고친 판독문은 이 브라우저에 <b>저절로 저장</b>돼요. 같은 파일을 다시 올리면 이어서 할 수 있어요.</li>
-      <li>최근에 고친 파일 다섯 개는 판독기 화면 위쪽 <b>최근 작업</b>에서 바로 다시 열려요(×로 지울 수 있어요).</li>
+      <li>최근에 고친 파일 다섯 개는 고소설 OCR 화면 위쪽 <b>최근 작업</b>에서 바로 다시 열려요(×로 지울 수 있어요).</li>
       <li>브라우저 기록을 지우면 함께 지워지니, 오래 걸리는 작업은 <b>결과 파일(.json) 저장</b>으로 따로 보관해 두세요.</li>
     </ul>
   </section>
 
   <section id="hanja">
     <h2>한자 자동 병기</h2>
-    <p>띄어쓴 글에 한자를 제안해요. 판독기 화면 아래 <b>한자 자동 병기</b>를 누르면 새 창이 열려요.</p>
+    <p>띄어쓴 글에 한자를 제안해요. 고소설 OCR 화면 아래 <b>한자 자동 병기</b>를 누르면 새 창이 열려요.</p>
     <div class="two">
-      <div><h3>사전으로만 달기 · 무료</h3><p>판독기 사전(장서각·세종계획 역사 말뭉치에서 사람이 한자를 단 약 16만 곳을 모은 것)만 써요. 지명·관직·성어는 미리 달고 나머지는 후보로 보여요. 아무것도 밖으로 보내지 않아요.</p></div>
+      <div><h3>사전으로만 달기 · 무료</h3><p>고소설 OCR 사전(장서각·세종계획 역사 말뭉치에서 사람이 한자를 단 약 16만 곳을 모은 것)만 써요. 지명·관직·성어는 미리 달고 나머지는 후보로 보여요. 아무것도 밖으로 보내지 않아요.</p></div>
       <div><h3>LLM으로 달기 · 유료</h3><p>LLM(DeepSeek·Claude)이 문맥을 보고 사전 후보 안에서만 골라요. 고른 것은 후보로 보여 주니 눌러서 확정하세요. 내 API 키가 필요하고, 비용은 어림잡아 100면에 DeepSeek 약 0.1~0.2달러, Claude(Haiku 5.5) 약 0.05~0.1달러예요(2026년 12월 값).</p></div>
     </div>
     <div class="tbl" style="margin-top:12px"><table>
@@ -179,7 +179,7 @@ p,li,dd,summary{text-wrap:pretty}
   <section id="team">
     <h2>만든 사람들</h2>
     <ul class="team">
-      <li><b>김강은</b><span>성균관대학교 국어국문학과 BK 연구교수. 조선후기 국문장편소설 전공. 판독기 기획과 개발</span></li>
+      <li><b>김강은</b><span>성균관대학교 국어국문학과 BK 연구교수. 조선후기 국문장편소설 전공. 고소설 OCR 기획과 개발</span></li>
       <li><b>류선희</b><span>성균관대학교 국어국문학과 박사수료. 고전소설 전공. 학습 작품 수집, 판독 성능 평가와 검증</span></li>
       <li><b>이신영</b><span>성균관대학교 국어국문학과 박사과정. 고전소설 전공. 학습 작품 수집, 한자 병기 기준 정립과 검증</span></li>
     </ul>
@@ -188,7 +188,7 @@ p,li,dd,summary{text-wrap:pretty}
   <p class="credit">
       <span class="k">만든 곳</span><span>성균관대학교 국어국문학과 고전소설 연구실(김강은·류선희·이신영)</span>
       <span class="k">문의</span><span><a href="mailto:gososeol.reader@gmail.com">gososeol.reader@gmail.com</a></span>
-      <span class="k">자료</span><span class="srcs"><span><i>원문 사진</i>국립중앙도서관 소장본(위키미디어 공용)</span><span><i>말뭉치</i>국립국어원 국어 역사 자료 말뭉치 · 21세기 세종계획 역사 말뭉치</span><span><i>학습 데이터</i>AI 허브 옛한글 문자인식(OCR) 학습용 데이터</span><span><i>전사문</i>한국학중앙연구원 장서각 소장 필사본 20종</span></span>
+      <span class="k">자료</span><span class="srcs"><span><b>국립중앙도서관</b> 소장본 원문 사진(위키미디어 공용)</span><span><b>국립국어원</b> 국어 역사 자료 말뭉치 · 21세기 세종계획 역사 말뭉치의 전사문</span><span><b>AI 허브</b> 옛한글 문자인식(OCR) 학습용 데이터의 원문 사진과 전사문</span><span><b>한국학중앙연구원 장서각</b> 소장 필사본 20종의 전사문(그중 16종은 원문 사진도)</span></span>
       <span class="k">모델</span><span>글자 판독 <a href="https://github.com/Topdu/OpenOCR" target="_blank" rel="noopener">OpenOCR</a> SVTRv2(Apache-2.0)를 옛한글로 다시 학습 · 필사본 행 찾기 국립국회도서관(일본) <a href="https://github.com/ndl-lab/ndlocr-lite" target="_blank" rel="noopener">NDLOCR-Lite</a>(CC BY 4.0)</span>
       <span class="k">이용</span><span>비영리 연구·교육용 · <a href="https://github.com/kangeunkim9/gososeol-reader" target="_blank" rel="noopener">GitHub</a></span>
     </p>
