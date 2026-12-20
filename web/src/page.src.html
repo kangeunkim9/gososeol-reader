@@ -923,14 +923,12 @@ async function prepNotes(g, seg, eng, useLM, ab){
   const n=seg.cols.length, box=k=>[seg.cols[k][0],seg.rows[k][0],seg.cols[k][1],seg.rows[k][1]];
   seg.strips=[...Array(n)].map(()=>[]); seg.topNote=new Array(n).fill(false);
   let gw=null;
-  const isSkew=k=>{ try { return !!KP.skewStrip(g,box(k)); } catch(e){ return false; } };
   for (let k=0;k<n;k++){
-    if (isSkew(k)) continue;   // 기운 행은 readNotes가 곧게 세운 띠에서 따로 본다
     let sp; try { sp=KP.noteSpans(g,box(k),seg.w0); } catch(e){ continue; }
     const [x0,y0,x1,y1]=box(k);
     for (const [s,e] of sp){
       if (k+1<n && y1-(y0+e)<0.5*seg.w0) seg.topNote[k+1]=true;
-      if (k+1>=n || isSkew(k+1)) continue;   // 기운 이웃 행에 하얗게 칠하면 그 행 글자가 지워질 수 있다
+      if (k+1>=n) continue;
       let st; try { st=KP.noteStrip(g,box(k),[y0+s,y0+e],box(k+1),seg.w0); } catch(err){ st=null; }
       if (!st) continue;
       const R=await noteRead(g,eng,useLM,ab,st[0],st[2],st[1],st[3]);
@@ -951,15 +949,12 @@ async function noteRead(g,eng,useLM,ab,a,c,t,b){
   return {text: useLM ? KP.beam(lp,T,C,eng.cs,eng.LMx||eng.LM,...ab) : KP.greedy(lp,T,C,eng.cs), conf:nn?sm/nn:0, n:nn};
 }
 async function readNotes(g, seg, k, eng, useLM, ab){
-  let [x0,x1]=seg.cols[k], [y0,y1]=seg.rows[k], box=[x0,y0,x1,y1];
-  // 기운 행은 곧게 세운 띠에서 협주를 찾는다. 상자째 보면 이웃 행 먹이 같이 들어와 두 줄로 보이고 협주로 잘못 묶였다(여와전 단국대본 5쪽, 12월 20일)
-  const sk=KP.skewStrip(g, box); let skewed=false;
-  if (sk){ g={w:sk.w, h:sk.h, d:sk.d}; x0=0; x1=sk.w; y0=0; y1=sk.h; box=[0,0,sk.w,sk.h]; skewed=true; }
+  const [x0,x1]=seg.cols[k], [y0,y1]=seg.rows[k], box=[x0,y0,x1,y1];
   let spans; try { spans=KP.noteSpans(g,box,seg.w0); } catch(e){ return null; }
   if (seg.topNote && seg.topNote[k] && !(spans.length && spans[0][0]<0.5*seg.w0)){   // 앞 행에서 넘어온 협주
     try { const t=KP.noteSpans(g,box,seg.w0,true); if (t.length && !spans.some(q=>q[0]<t[0][1])) spans=[t[0],...spans]; } catch(e){}
   }
-  const strips=skewed ? [] : (seg.strips&&seg.strips[k])||[];
+  const strips=(seg.strips&&seg.strips[k])||[];
   if (!spans.length) return null;
   const rd=(a,c,t,b)=>noteRead(g,eng,useLM,ab,a,c,t,b);
   const keep=[];
