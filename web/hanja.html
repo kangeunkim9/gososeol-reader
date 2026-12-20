@@ -4,25 +4,25 @@
 <title>한자 자동 병기 · 한글 고소설 자동 판독기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 /* 한글 고소설 자동 판독기의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 판독기 본 화면과 같은 색·글꼴을 쓴다 */
 @font-face{font-family:"고소설 옛한글";src:url(oldhangul.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* Noto Serif CJK KR(OFL)에서 한글·옛한글만 뽑은 것. 맥 사파리 등 옛한글을 못 맞추는 환경용 */
 :root{
-  --bg:#eef0ec; --surface:#fbfcfa; --ink:#1b1f24; --muted:#5b636b; --line:#cfd4ce;
-  --accent:#264a7c; --accent-ink:#ffffff; --accent-soft:rgba(38,74,124,.12);
+  --bg:#ffffff; --surface:#ffffff; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
+  --accent:#2453c7; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08);
   --auto:#1f6b3b; --autobg:#e2f0e5; --cand:#2f55a0; --candbg:#e3eaf7; --off:#9aa1a8; --warn:#8a5a00; --warn-soft:#f6ecd6;
-  --f-display:"Gowun Batang","Noto Serif KR",serif;
-  --f-ui:"IBM Plex Sans KR","고소설 옛한글","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-display:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-ui:"Pretendard Variable",Pretendard,"고소설 옛한글","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-old:"함초롬바탕","HCR Batang","함초롬돋움","HCR Dotum","Malgun Gothic","맑은 고딕","고소설 옛한글","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14171b; --surface:#1c2025; --ink:#e4e7ea; --muted:#9aa3ab; --line:#30363d;
+  --bg:#121316; --surface:#17191c; --ink:#e8e9eb; --muted:#9aa0a8; --line:#2a2d31;
   --accent:#8eb0e8; --accent-ink:#0f1620; --accent-soft:rgba(142,176,232,.16);
   --auto:#86c79a; --autobg:#1f3126; --cand:#9db8ff; --candbg:#222b40; --off:#6b737b; --warn:#e3b45c; --warn-soft:#2b2416; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#14171b; --surface:#1c2025; --ink:#e4e7ea; --muted:#9aa3ab; --line:#30363d;
+  --bg:#121316; --surface:#17191c; --ink:#e8e9eb; --muted:#9aa0a8; --line:#2a2d31;
   --accent:#8eb0e8; --accent-ink:#0f1620; --accent-soft:rgba(142,176,232,.16);
   --auto:#86c79a; --autobg:#1f3126; --cand:#9db8ff; --candbg:#222b40; --off:#6b737b; --warn:#e3b45c; --warn-soft:#2b2416; color-scheme:dark}
 *{box-sizing:border-box}
@@ -119,7 +119,16 @@ details{color:var(--muted);font-size:.86rem} details p{max-width:70ch}
 a{color:var(--accent)}
 .aboutnote{color:var(--muted);font-size:.85rem;margin:16px 0 0}
 .aboutnote a{color:var(--accent)}
+
+/* D안 모양(12월 20일): 판독기 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:6px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--ink);text-decoration:none}
+.brand b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em} .brand small{color:var(--muted);font-size:.84rem}
+.topnav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}
+.topnav a{color:var(--muted);text-decoration:none} .topnav a:hover,.topnav a[aria-current]{color:var(--ink)} .topnav a[aria-current]{font-weight:600}
+h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:clamp(1.8rem,3.6vw,2.4rem)}
 </style></head><body><div class="wrap">
+<header class="top"><a class="brand" href="./"><b>한글 고소설 자동 판독기</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
 <header>
   <h1>한자 자동 병기</h1>
   <p class="sub">판독기에서 넘겨받은 띄어쓴 글에 한자를 제안해요. 초록은 확신이 높아 미리 단 것, 파란 점선은 후보만 있는 것이에요. 한 곳은 눌러서 바꾸고, 같은 표기를 한꺼번에 고칠 때는 '고칠 내용' 칸에 <b>부인 → 夫人</b>처럼 쓰거나 표기 목록을 쓰세요. 띄어쓰기가 틀려 나뉜 말은 두 말을 끌어 골라 <b>붙여 쓰기</b>를 누르거나 면 이름 옆 <b>띄어쓰기 고치기</b>로 고쳐요(고른 병기는 그대로 남아요). 다 고르면 결과를 저장하거나 복사하세요.</p>

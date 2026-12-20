@@ -6,17 +6,17 @@
 <title>함께 고친 사람들 · 한글 고소설 자동 판독기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#eef0ec; --surface:#fbfcfa; --sunk:#e3e6e1; --ink:#1b1f24; --muted:#5b636b; --line:#cfd4ce;
-  --accent:#264a7c; --accent-soft:rgba(38,74,124,.12);
-  --f-display:"Gowun Batang","Noto Serif KR",serif;
-  --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --bg:#ffffff; --surface:#ffffff; --sunk:#f4f5f6; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
+  --accent:#2453c7; --accent-soft:rgba(36,83,199,.08);
+  --f-display:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-ui:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#14171b; --surface:#1c2025; --sunk:#111418; --ink:#e4e7ea; --muted:#9aa3ab; --line:#30363d;
+  --bg:#121316; --surface:#17191c; --sunk:#0e0f11; --ink:#e8e9eb; --muted:#9aa0a8; --line:#2a2d31;
   --accent:#8eb0e8; --accent-soft:rgba(142,176,232,.16); color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-ui);padding-block:24px 48px;
@@ -42,12 +42,20 @@ td.who{white-space:normal;word-break:break-all}
 .bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px;opacity:.7}
 .note{color:var(--muted);font-size:.85rem;margin-top:14px;max-width:65ch}
 .msg{padding:16px;color:var(--muted)}
+
+/* D안 모양(12월 20일): 판독기 첫 화면과 같은 흰 바탕·윗줄 메뉴 */
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:6px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--ink);text-decoration:none}
+.brand b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em} .brand small{color:var(--muted);font-size:.84rem}
+.topnav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}
+.topnav a{color:var(--muted);text-decoration:none} .topnav a:hover,.topnav a[aria-current]{color:var(--ink)} .topnav a[aria-current]{font-weight:600}
+h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:clamp(1.8rem,3.6vw,2.4rem)}
 </style>
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="./">← 한글 고소설 자동 판독기로 돌아가기</a>
+  <header class="top"><a class="brand" href="./"><b>한글 고소설 자동 판독기</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html" aria-current="page">함께 고친 사람들</a></nav></header>
   <h1>함께 고친 사람들</h1>
   <p class="lede">판독기가 읽은 방각본 면을 직접 고쳐 보내 주신 분들입니다. 보내 주신 면은 다음 판독 모델을 학습시키는 데 쓰입니다. 고맙습니다.</p>
   <div class="stats" id="stats" hidden>
