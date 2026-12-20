@@ -8,14 +8,14 @@
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 /* 한글 고소설 자동 판독기의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 판독기 본 화면과 같은 색·글꼴을 쓴다 */
-@font-face{font-family:"고소설 옛한글";src:url(oldhangul_sans.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* Noto Sans CJK KR(OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 고딕으로 */
+@font-face{font-family:"고소설 옛한글";src:url(oldhangul_nm.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* 나눔명조 옛한글(NAVER, OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 명조로(12월 21일 저장소 주인이 고름) */
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
   --accent:#2453c7; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08);
   --auto:#1f6b3b; --autobg:#e2f0e5; --cand:#2f55a0; --candbg:#e3eaf7; --off:#9aa1a8; --warn:#8a5a00; --warn-soft:#f6ecd6;
   --f-display:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-ui:"Pretendard Variable",Pretendard,"고소설 옛한글","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-old:"고소설 옛한글","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;   /* 판독문·띄어쓴 글: 옛한글을 늘 같은 고딕(Noto Sans CJK KR에서 한글만 뽑은 글꼴)으로 (12월 21일, 이전 함초롬바탕 먼저) */
+  --f-old:"고소설 옛한글","Nanum Myeongjo","나눔명조","Noto Serif KR","Batang","바탕",serif;   /* 판독문·띄어쓴 글·한자 병기: 옛한글을 늘 나눔명조 옛한글로 (12월 21일 저장소 주인이 고름) */
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#121316; --surface:#17191c; --ink:#e8e9eb; --muted:#9aa0a8; --line:#2a2d31;
