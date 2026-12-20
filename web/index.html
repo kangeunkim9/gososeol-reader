@@ -1491,9 +1491,13 @@ async function* pagesOf(file, a, b){
         const vp = pg.getViewport({scale:200/72}); const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
         await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
         g = KP.grayFromImageData(c.getContext('2d').getImageData(0,0,c.width,c.height));
-        if (imgX.length===2){   // 그림 둘이 겹치지 않고 좌우로 놓였으면 그 사이가 두 쪽 경계
-          const [A,B]=imgX.sort((u,v)=>u[0]-v[0]), W0=pg.view[2]-pg.view[0], ok=B[0]>=A[1]-0.02*W0 && A[1]-A[0]>0.3*W0 && B[1]-B[0]>0.3*W0;
-          if (ok) g.splitAt=Math.round(((A[1]+B[0])/2-pg.view[0])/W0*g.w);
+        if (imgX.length===2){   // 그림 둘이 좌우로 놓였으면 그 사이가 두 쪽 경계
+          // 두 그림이 조금 겹쳐 놓인 PDF도 있다(여와전 단국대본: 쪽 너비의 2.4% 겹침). 예전에는 2% 넘게 겹치면 경계를 버리고 먹 분포로 나눠
+          // 오른쪽 쪽 마지막 행이 왼쪽 쪽으로 넘어갔다. 겹치면 나중에 그려 위에 덮인 그림의 가장자리(눈에 보이는 이음매)에서 나눈다.
+          const lastIsRight = imgX[1][0] > imgX[0][0];
+          const [A,B]=imgX.slice().sort((u,v)=>u[0]-v[0]), W0=pg.view[2]-pg.view[0], ok=B[0]>=A[1]-0.06*W0 && A[1]-A[0]>0.3*W0 && B[1]-B[0]>0.3*W0;
+          const seam = B[0]>=A[1] ? (A[1]+B[0])/2 : (lastIsRight ? B[0] : A[1]);
+          if (ok) g.splitAt=Math.round((seam-pg.view[0])/W0*g.w);
         }
       }
       pg.cleanup(); yield [i, g];
@@ -1542,12 +1546,14 @@ async function prepNotes(g, seg, eng, useLM, ab){
   const n=seg.cols.length, box=k=>[seg.cols[k][0],seg.rows[k][0],seg.cols[k][1],seg.rows[k][1]];
   seg.strips=[...Array(n)].map(()=>[]); seg.topNote=new Array(n).fill(false);
   let gw=null;
+  const isSkew=k=>{ try { return !!KP.skewStrip(g,box(k)); } catch(e){ return false; } };
   for (let k=0;k<n;k++){
+    if (isSkew(k)) continue;   // 기운 행은 readNotes가 곧게 세운 띠에서 따로 본다
     let sp; try { sp=KP.noteSpans(g,box(k),seg.w0); } catch(e){ continue; }
     const [x0,y0,x1,y1]=box(k);
     for (const [s,e] of sp){
       if (k+1<n && y1-(y0+e)<0.5*seg.w0) seg.topNote[k+1]=true;
-      if (k+1>=n) continue;
+      if (k+1>=n || isSkew(k+1)) continue;   // 기운 이웃 행에 하얗게 칠하면 그 행 글자가 지워질 수 있다
       let st; try { st=KP.noteStrip(g,box(k),[y0+s,y0+e],box(k+1),seg.w0); } catch(err){ st=null; }
       if (!st) continue;
       const R=await noteRead(g,eng,useLM,ab,st[0],st[2],st[1],st[3]);
@@ -1568,12 +1574,15 @@ async function noteRead(g,eng,useLM,ab,a,c,t,b){
   return {text: useLM ? KP.beam(lp,T,C,eng.cs,eng.LMx||eng.LM,...ab) : KP.greedy(lp,T,C,eng.cs), conf:nn?sm/nn:0, n:nn};
 }
 async function readNotes(g, seg, k, eng, useLM, ab){
-  const [x0,x1]=seg.cols[k], [y0,y1]=seg.rows[k], box=[x0,y0,x1,y1];
+  let [x0,x1]=seg.cols[k], [y0,y1]=seg.rows[k], box=[x0,y0,x1,y1];
+  // 기운 행은 곧게 세운 띠에서 협주를 찾는다. 상자째 보면 이웃 행 먹이 같이 들어와 두 줄로 보이고 협주로 잘못 묶였다(여와전 단국대본 5쪽, 12월 20일)
+  const sk=KP.skewStrip(g, box); let skewed=false;
+  if (sk){ g={w:sk.w, h:sk.h, d:sk.d}; x0=0; x1=sk.w; y0=0; y1=sk.h; box=[0,0,sk.w,sk.h]; skewed=true; }
   let spans; try { spans=KP.noteSpans(g,box,seg.w0); } catch(e){ return null; }
   if (seg.topNote && seg.topNote[k] && !(spans.length && spans[0][0]<0.5*seg.w0)){   // 앞 행에서 넘어온 협주
     try { const t=KP.noteSpans(g,box,seg.w0,true); if (t.length && !spans.some(q=>q[0]<t[0][1])) spans=[t[0],...spans]; } catch(e){}
   }
-  const strips=(seg.strips&&seg.strips[k])||[];
+  const strips=skewed ? [] : (seg.strips&&seg.strips[k])||[];
   if (!spans.length) return null;
   const rd=(a,c,t,b)=>noteRead(g,eng,useLM,ab,a,c,t,b);
   const keep=[];
