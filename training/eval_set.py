@@ -322,7 +322,7 @@ if True:   # 셀에서 exec로 바로 돈다
             win = sum(r[k] < r[ref] for r in rs); lose = sum(r[k] > r[ref] for r in rs)
             print(f'    {k:8s} {SUM[grp][k]["글자 가중"]:6.2f}%  {SUM[grp][k]["작품 평균"]:6.2f}%' + (f'   {ref}보다 나음 {win} / 못함 {lose}' if k != ref else ''), flush=True)
     os.makedirs(ROOT + '/기록', exist_ok=True)
-    out = ROOT + f'/기록/검증세트_{EV_A}_{EV_B}' + ('_LM' if EV_LM else '') + ('시험용' if EV_LM and EV_LMFILE and os.path.exists(EV_LMFILE) else '') + ('_세기' if EV_AB else '') + ('_ByT5' if EV_T5 else '')
+    out = ROOT + f'/기록/검증세트_{EV_A}_{EV_B}' + ('_LM' if EV_LM else '') + ('시험용' if EV_LM and EV_LMFILE and os.path.exists(EV_LMFILE) else '') + ('_세기' if EV_AB else '') + ('_ByT5' if EV_T5 else '') + globals().get('EV_TAG', '')   # EV_TAG: 같은 모델로 설정만 바꿔 잴 때 파일 이름 뒤에 붙임
     json.dump({'모델': KEYS, '작품마다 뽑은 면': EV_PAGES, '묶음': SUM, '작품': R}, open(out + '.json', 'w'), ensure_ascii=False, indent=1)
     with open(out + '.tsv', 'w', encoding='utf-8') as f:
         f.write('묶음\t번호\t작품\t채점 면\t뺀 면\t정답 글자\t' + '\t'.join(KEYS) + '\n')
