@@ -113,8 +113,6 @@ docs/                   사용법과 화면 사진
 .github/workflows/      main이 바뀌면 GitHub Pages에 자동 배포
 ```
 
-학습에 쓴 원자료와 정답 파일은 이용 조건 때문에 저장소에 넣지 않고 연구실 구글 드라이브에만 둡니다. 예전 판독 모델은 git 기록에서 되살릴 수 있습니다. 5~9차는 커밋 `560d6ef`(`git checkout 560d6ef -- archive`), 10차는 커밋 `e482e44`(`git checkout e482e44 -- web/model_v10_0.wasm web/model_v10_1.wasm web/model_v10_2.wasm web/model_v10_3.wasm`)에 있습니다.
-
 ## 함께하기
 
 - **고친 면 보내기**: 고소설 OCR에서 고친 면을 학습용으로 보내 주시면 다음 모델 학습에 쓰입니다([사용법 7장](docs/사용법.md#7-고소설 OCR을-함께-가르치기)).
