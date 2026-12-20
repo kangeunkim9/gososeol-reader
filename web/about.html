@@ -69,6 +69,8 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
 .note{color:var(--muted);font-size:.85rem;margin-top:8px}
 .credit{display:grid;grid-template-columns:auto 1fr;gap:3px 14px} .credit .k{color:var(--ink);font-weight:600;white-space:nowrap}
 .two{display:grid;gap:10px;margin-top:4px}
+.team{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px} .team li{display:grid;grid-template-columns:5em 1fr;gap:4px 14px} .team b{font-weight:700} .team span{color:var(--muted)}
+@media (max-width:520px){ .team li{grid-template-columns:1fr} }
 @media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
 .two>div{background:var(--bg);border-radius:8px;padding:10px 14px}
 .two h3{font:600 .92rem/1.3 var(--f-ui);margin:0 0 4px}
@@ -91,7 +93,7 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
   <header class="top"><a class="brand" href="./"><b>한글 고소설 자동 판독기</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html" aria-current="page">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
   <h1>판독기 안내</h1>
   <p class="lede">판독기가 어떻게 읽는지, 얼마나 맞히는지, 올린 자료가 어디로 가는지 정리했어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
-  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a></nav>
+  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a> · <a href="#team">만든 사람들</a></nav>
 
   <section id="how">
     <h2>어떻게 읽나</h2>
@@ -166,6 +168,15 @@ h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;font-size:
       <li>얼마나 맞나(사전·학습에 넣지 않은 유이양문록 권11로 잼): 사전이 미리 단 곳은 10곳 중 7곳꼴로 맞고, LLM(DeepSeek)은 사람이 단 병기의 72%를 후보로 잡아요.</li>
     </ul>
     <p class="note">사전은 장서각 원문 텍스트와 국립국어원 21세기 세종계획 역사 말뭉치의 '표기(漢字)' 병기 약 16만 곳으로 만들었어요(검증 작품 뺌). 성어와 낱말 뜻풀이는 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR)과 <a href="https://github.com/libhangul/libhangul" target="_blank" rel="noopener">libhangul</a> 한자 사전(BSD-3)을 썼어요. 비영리 연구·교육용이고, 자세한 출처는 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>에 있어요.</p>
+  </section>
+
+  <section id="team">
+    <h2>만든 사람들</h2>
+    <ul class="team">
+      <li><b>김강은</b><span>성균관대학교 국어국문학과 BK 연구교수. 조선후기 국문장편소설 전공. 판독기 기획과 개발</span></li>
+      <li><b>류선희</b><span>성균관대학교 국어국문학과 박사수료. 고전소설 전공. 학습 작품 수집, 판독 성능 평가와 검증</span></li>
+      <li><b>이신영</b><span>성균관대학교 국어국문학과 박사과정. 고전소설 전공. 학습 작품 수집, 한자 병기 기준 정립과 검증</span></li>
+    </ul>
   </section>
 
   <p class="credit">
