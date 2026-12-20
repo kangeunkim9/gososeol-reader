@@ -1,4 +1,4 @@
-// 한글 고소설 자동 판독기 학습 자료 받는 창구 (Google Apps Script 웹 앱)
+// 옛한글 고소설 OCR 학습 자료 받는 창구 (Google Apps Script 웹 앱)
 // 판독기에서 '학습용으로 보내기'를 누르면 면 사진(JPEG)과 고친 판독문(JSON)이
 // 내 드라이브 고소설_판독기/7_보내준_면/받은날짜 폴더에 쌓인다.
 // 한자 병기 창에서 '검수 끝, 학습용으로 보내기'로 보낸 병기는 5_한자_병기/받은날짜 폴더에 쌓인다.
@@ -60,7 +60,7 @@ function doGet() {
     var shown = nm && hide.indexOf(nm) < 0 ? nm : '';
     list.push({name: shown, pages: w[nm].p, lines: w[nm].l, first: w[nm].f, last: w[nm].t});
   }
-  return out_({ok: true, service: '한글 고소설 자동 판독기 학습 자료 창구', total: total, counts: c, contributors: list});
+  return out_({ok: true, service: '옛한글 고소설 OCR 학습 자료 창구', total: total, counts: c, contributors: list});
 }
 
 // 문제 알림: 글과 판독기가 붙인 환경 정보를 받는다. 이용자가 켜거나 붙였을 때만 사진도 온다

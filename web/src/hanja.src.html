@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>한자 자동 병기 · 한글 고소설 자동 판독기</title>
+<title>한자 자동 병기 · 옛한글 고소설 OCR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script data-goatcounter="https://kangeunkim9.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-/* 한글 고소설 자동 판독기의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 판독기 본 화면과 같은 색·글꼴을 쓴다 */
+/* 옛한글 고소설 OCR의 '띄어쓴 글'을 받아 한자 병기를 제안하는 쪽. 판독기 본 화면과 같은 색·글꼴을 쓴다 */
 @font-face{font-family:"고소설 옛한글";src:url(oldhangul.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* 본명조(Noto Serif CJK KR, OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 명조로(12월 21일 저장소 주인이 고름) */
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
@@ -157,8 +157,13 @@ details.ex code{font-size:.9rem;margin-right:2px;border:1px solid var(--line);ba
 .legend.sec{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:.82rem}
 .legend small{grid-column:1/-1;color:var(--muted)}
 .lg-auto{background:var(--autobg)} .lg-cand{border-bottom:2px dotted var(--cand)} .lg-llm{border-bottom:2px solid var(--cand)} .lg-pick{background:var(--candbg)}
+
+/* 글 줄 정리(12월 21일): 낱말 중간에서 줄을 바꾸지 않고, 설명 글은 칸 너비를 다 쓴다(글만 짧게 끊겨 애매하게 보이지 않게) */
+body{word-break:keep-all;overflow-wrap:break-word}
+p,li,dd,summary{text-wrap:pretty}
+.sub,details p{max-width:none}
 </style></head><body><div class="wrap">
-<header class="top"><a class="brand" href="./"><b>한글 고소설 자동 판독기</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
+<header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html">판독기 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
 <header>
   <h1>한자 자동 병기</h1>
   <p class="sub">판독기에서 넘겨받은 띄어쓴 글에 한자를 제안해요. 초록은 확신이 높아 미리 단 것, 파란 점선은 후보만 있는 것이에요. 한 곳은 눌러서 바꾸고, 같은 표기를 한꺼번에 고칠 때는 '고칠 내용' 칸에 <b>부인 → 夫人</b>처럼 쓰거나 표기 목록을 쓰세요. 띄어쓰기가 틀려 나뉜 말은 두 말을 끌어 골라 <b>붙여 쓰기</b>를 누르거나 면 이름 옆 <b>띄어쓰기 고치기</b>로 고쳐요(고른 병기는 그대로 남아요). 다 고르면 결과를 저장하거나 복사하세요.</p>
