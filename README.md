@@ -30,7 +30,7 @@
 
 ## 정확도
 
-학습에 쓰지 않은 검증용 작품에서 면을 고르게 뽑아 잰 글자 오류율입니다(판독 모델 p11, 2026년 12월 17일).
+학습에 쓰지 않은 검증용 작품에서 면을 고르게 뽑아 잰 글자 오류율입니다(판독 모델 1.0.0, 2026년 12월 17일. 판마다 바뀐 점은 [CHANGELOG](CHANGELOG.md)).
 
 | 판본 | 작품 수 | 글자 오류율(보정 켬) | 보정 없이 |
 |---|---|---|---|
@@ -98,7 +98,7 @@ flowchart TB
 web/                    고소설 OCR 웹페이지(정적 파일만으로 동작, GitHub Pages로 배포)
   index.html            빌드된 페이지. 직접 고치지 않고 src를 고친 뒤 빌드
   src/                  페이지 원본(page.src.html), 판독 엔진(engine.js), 옛한글 자판(ime.js), 빌드(build.py)
-  model_vsvtrp11_*.wasm  지금 판독 모델(SVTRv2, 9조각)
+  model_vsvtrp11_*.wasm  지금 판독 모델 1.0.0(SVTRv2, 9조각. 파일 이름의 p11은 학습 때 붙인 이름)
   lm7.gz.wasm           경판본·완판본 언어 모델
   lm7p.gz.wasm          필사본 언어 모델
   ndl_layout_*.wasm     필사본 행 찾기 모델(NDLOCR-Lite)

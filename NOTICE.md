@@ -27,6 +27,6 @@
 - [libhangul](https://github.com/libhangul/libhangul) 한자 사전 `hanja.txt` (최환진, BSD-3): 한자 병기 쪽에서 후보 한자의 글자 뜻과 음(훈음)을 보여 주려고 한 글자 항목만 뽑았습니다(`web/hj_hun.json`). 4~8글자 한자어(성어)와 두 글자 한자어는 성어 사전과 네 글자 말 후보를 만드는 데 썼습니다(`web/hj_sy.json`, 우리말샘 표제어와 함께). 원문 라이선스는 `web/licenses/libhangul_hanja_BSD-3.txt`에 있습니다.
 - Noto Serif CJK KR (본명조, Adobe·Google, SIL OFL 1.1): 판독문·띄어쓴 글·한자 병기의 옛한글을 어느 환경에서나 같은 모양으로 보이려고 한글·옛한글 자모만 뽑은 글꼴(`web/oldhangul.woff2`)을 둡니다. 원문 라이선스는 `web/licenses/NotoSerifCJK_OFL.txt`에 있습니다.
 - Noto Sans CJK KR (Adobe·Google, SIL OFL 1.1): 폰 검토 앱이 불러 쓰는 한글·옛한글 글꼴(`web/oldhangul_sans.woff2`). 원문 라이선스는 `web/licenses/NotoSansCJK_OFL.txt`에 있습니다.
-- OpenOCR SVTRv2 (Topdu/OpenOCR, Apache-2.0): 지금 판독 모델(`web/model_vsvtrp7_*.wasm`)의 구조와 처음 가중치입니다. 위 자료로 다시 학습했습니다. 원문 라이선스는 `web/licenses/OpenOCR_LICENSE.txt`에 있습니다.
+- OpenOCR SVTRv2 (Topdu/OpenOCR, Apache-2.0): 지금 판독 모델(1.0.0, `web/model_vsvtrp11_*.wasm`)의 구조와 처음 가중치입니다. 위 자료로 다시 학습했습니다. 원문 라이선스는 `web/licenses/OpenOCR_LICENSE.txt`에 있습니다.
 - PDF.js (Mozilla, Apache-2.0): PDF를 브라우저에서 펼칩니다. cdnjs에서 불러옵니다.
 - GoatCounter: 쿠키 없는 익명 이용 통계.
