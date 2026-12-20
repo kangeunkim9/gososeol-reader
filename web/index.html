@@ -354,10 +354,8 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 .seg label+label{border-left:0}
 .seg label,.seg label span{border-radius:8px;padding:6px 14px;color:var(--muted)}
 .seg label:has(input:checked){background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.more{color:var(--muted);font-size:.9rem} .more summary{cursor:pointer;list-style:none;padding:6px 0} .more summary::-webkit-details-marker{display:none}
-.more summary::after{content:" ▾"} .more[open] summary::after{content:" ▴"}
-.more .moreBody{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:8px 0 4px}
-.more[open]{flex-basis:100%;order:5}
+.morebtn{background:none;border:0;padding:6px 0;min-height:0;color:var(--muted);font-size:.9rem;cursor:pointer} .morebtn::after{content:" ▾"} .morebtn[aria-expanded="true"]::after{content:" ▴"} .morebtn:hover{color:var(--ink)}
+.moreBody{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:8px 0 4px;flex-basis:100%;color:var(--muted);font-size:.9rem} .moreBody[hidden]{display:none}   /* 설정 더 보기: 단추는 제자리에 두고 펼친 내용만 아랫줄에(12월 21일) */
 .linkbtn{background:none;border:0;color:var(--link);font-weight:600;padding:6px 0;min-height:0}
 .linkbtn:hover{text-decoration:underline}
 .intake .status{margin-top:14px}
@@ -431,14 +429,15 @@ p,li,dd,summary{text-wrap:pretty}
     <div class="opts">
       <span class="field kind">판본<span class="seg"><label><input type="radio" name="kind" value="bang" checked>경판본</label><label><input type="radio" name="kind" value="wan">완판본</label><label><input type="radio" name="kind" value="pilsa">필사본</label></span></span>
       <span class="field mode" title="한 면씩: 한 면을 읽고, 고친 뒤 '다음 면으로'를 누르면 다음 면으로 넘어가요. 다음 면은 뒤에서 미리 읽어 둬요">읽는 방식<span class="seg"><label><input type="radio" name="mode" value="step" checked>한 면씩</label><label><input type="radio" name="mode" value="all">한꺼번에</label></span></span>
-      <details class="more"><summary>설정 더 보기</summary><div class="moreBody">
-      <span class="field where" id="whereField" hidden>판독 위치<span class="seg"><label title="판독할 행 그림만 판독 서버로 보내 읽어요(필사본은 행을 찾으려고 작게 줄인 흑백 면 그림도 보내요). 서버에는 저장하지 않아요. 판독 엔진을 내려받지 않아도 돼서 빨라요"><input type="radio" name="where" value="server" checked>서버</label><label title="처음 한 번 판독 엔진(약 90MB, 필사본은 행 찾기 모델 약 40MB 더)을 받아 이 컴퓨터에서 읽어요. 사진이 밖으로 나가지 않아요"><input type="radio" name="where" value="local">내 컴퓨터</label></span></span>
-      <label class="field">시작 쪽<input type="number" id="p0" min="1" value="1"></label>
-      <label class="field">끝 쪽 (0 = 끝까지)<input type="number" id="p1" min="0" value="0"></label>
-      </div></details>
+      <button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreBody">설정 더 보기</button>
       <button class="primary" id="go" disabled>판독 시작</button>
       <button id="stop" class="stopbtn" type="button" hidden>■ 판독 멈추기</button>
       <button id="trySample" class="linkbtn" type="button">예시 면으로 해 보기 →</button>
+      <div class="moreBody" id="moreBody" hidden>
+      <span class="field where" id="whereField" hidden>판독 위치<span class="seg"><label title="판독할 행 그림만 판독 서버로 보내 읽어요(필사본은 행을 찾으려고 작게 줄인 흑백 면 그림도 보내요). 서버에는 저장하지 않아요. 판독 엔진을 내려받지 않아도 돼서 빨라요"><input type="radio" name="where" value="server" checked>서버</label><label title="처음 한 번 판독 엔진(약 90MB, 필사본은 행 찾기 모델 약 40MB 더)을 받아 이 컴퓨터에서 읽어요. 사진이 밖으로 나가지 않아요"><input type="radio" name="where" value="local">내 컴퓨터</label></span></span>
+      <label class="field">시작 쪽<input type="number" id="p0" min="1" value="1"></label>
+      <label class="field">끝 쪽 (0 = 끝까지)<input type="number" id="p1" min="0" value="0"></label>
+      </div>
     </div>
     <div class="status">
       <div class="recent" id="recent" hidden></div>
@@ -3713,6 +3712,7 @@ if (CFG.github && CFG.inbox){ $('teach').hidden=false;
 // 주소로 특정 면 열기: ?f=File:...pdf&p=쪽&n=이름
 (()=>{ if (!CFG.github) return; const q=new URLSearchParams(location.search), f=q.get('f'), pg=+q.get('p');
   if (f && /^File:[^\/]+\.pdf$/i.test(f) && pg>0) setTimeout(()=>openCommons(f, (q.get('n')||f.replace(/^File:|\.pdf$/gi,'')).slice(0,40), pg), 300); })();
+$('moreBtn').onclick=()=>{ const b=$('moreBtn'), o=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',String(o)); $('moreBody').hidden=!o; };   // 설정 더 보기
 $('trySample').onclick=async()=>{ if (state.running) return; setView('work'); try {
   // 서버가 아직 깨지 않았으면 미리 읽어 둔 결과를 먼저 보여 주고, 서버가 깨면 실제로 다시 읽는다(2026-12-15)
   if (useServer() && !serverWarm){ setKind('pilsa'); showSample(); const pr=pingServer(), t0=serverPingAt;
