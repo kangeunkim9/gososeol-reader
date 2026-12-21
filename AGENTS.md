@@ -23,6 +23,7 @@
     - 필사본 언어 모델 만들기: `build_lm_pilsa.py`
     - 옛한글 익히기(ByT5 분야 적응 사전학습): 말뭉치 `build_oldkor_corpus.py`(KOHICO·AI허브·행자료·장서각, 검증 작품·시험용 제외) → 학습 `pretrain_byt5_oldkor.py`
     - 띄어쓰기 모델: 자료를 기준에 맞추기 `sp_norm.py` → 학습 `train_spacer.py`(자료는 KOHICO·장서각 전사에서 뽑아 저장소에 넣지 않음)
+    - 띄어쓰기 상투 틀 중심 학습(2026-12-21 시험): 같은 상투 표현의 띄어쓰기를 자료 전체에서 한 가지로 맞추기 `sp_unify.py`(sp_norm 다음에 돌림) → 고소설 전사문을 더하고 틀 자리를 무겁게 채점하는 학습 `train_spacer_pat.py`. 틀 뽑기 `probes/sp_patterns.py`(말 덩어리·빈칸 구절·문장 짜임), 틀 자리만 따로 채점 `probes/sp_pattern_eval.py`
     - 한자 병기: 문맥 보고 병기하기 시험(ByT5-small) `train_byt5_hanja.py`(자료는 드라이브 `4_말뭉치_비공개/byt5_hanja/`, 저장소에 넣지 않음), 뜻풀이 만들기 `build_hj_gloss.py`, 사전에 미리 달 표기(지명·관직·성어)와 띄우지 않을 표기(한 글자·거의 늘 우리말인 표기) 목록 더하기 `hj_dict_kinds.py`(병기한 전사본 말뭉치로 셈, 말뭉치는 저장소에 넣지 않음. 사람이 찾은 사전 오류는 이 파일의 `FIX`·`NOPRE`에 적고 `--fix`로 바로 반영), 성어 사전과 네 글자 말 조각 `hj_dict_sy.py`(libhangul hanja.txt + 우리말샘, `web/hj_sy.json`)
     - 검증 작품의 원문이 정답을 다 덮는지 확인: `cover_check.py`, `cover_pending.py`
   - `training/probes/`: 한 가지를 재 보는 시험·분석 (결과는 드라이브 `기록/`)
