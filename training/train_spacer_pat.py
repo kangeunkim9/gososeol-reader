@@ -86,8 +86,26 @@ class Spacer(nn.Module):
         for i, c in enumerate(s.c):
             y = torch.relu(c(z)); z = y + z if i else y
         return s.out(z).squeeze(1)
-m = Spacer(len(V)); opt = torch.optim.AdamW(m.parameters(), 2e-3, weight_decay=1e-4)
-T = 256; BS = 64
+class SpacerDeep(nn.Module):   # 2.0.0 시험: 팽창 합성곱을 6층(1·2·4·8·16·32)으로 늘려 앞뒤 약 250글자를 봄
+    def __init__(s, n, e=96, h=192, dil=(1, 2, 4, 8, 16, 32)):
+        super().__init__(); s.emb = nn.Embedding(n, e); s.inp = nn.Conv1d(e, h, 5, padding=2)
+        s.c = nn.ModuleList([nn.Conv1d(h, h, 3, padding=d, dilation=d) for d in dil])
+        s.n = nn.ModuleList([nn.GroupNorm(1, h) for _ in dil])
+        s.out = nn.Conv1d(h, 1, 1)
+    def forward(s, x):
+        z = torch.relu(s.inp(s.emb(x).transpose(1, 2)))
+        for c, g in zip(s.c, s.n): z = z + torch.relu(g(c(z)))
+        return s.out(z).squeeze(1)
+class SpacerRNN(nn.Module):   # 2.0.0 시험: 합성곱 위에 양방향 GRU 2층을 얹어 줄 전체를 봄
+    def __init__(s, n, e=96, h=160):
+        super().__init__(); s.emb = nn.Embedding(n, e); s.inp = nn.Conv1d(e, h, 5, padding=2)
+        s.rnn = nn.GRU(h, h, num_layers=2, batch_first=True, bidirectional=True); s.out = nn.Linear(2 * h, 1)
+    def forward(s, x):
+        z = torch.relu(s.inp(s.emb(x).transpose(1, 2))).transpose(1, 2)
+        return s.out(s.rnn(z)[0]).squeeze(-1)
+ARCH = globals().get('SP_ARCH', 'base')
+m = {'base': Spacer, 'deep': SpacerDeep, 'rnn': SpacerRNN}[ARCH](len(V)); print('모델', ARCH, sum(p.numel() for p in m.parameters()), flush=True); opt = torch.optim.AdamW(m.parameters(), 2e-3, weight_decay=1e-4)
+T = globals().get('SP_T', 256); BS = globals().get('SP_BS', 64)
 lossf = nn.BCEWithLogitsLoss(reduction='none')
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=STEPS, pct_start=0.05)
 varkeys = np.array(list(VAR.keys())); varset = set(VAR)
