@@ -90,6 +90,58 @@ def split_dep(w):
         if d == n('슈') and fin != '\u11af': continue   # 슈는 ㄹ 뒤(ᄒᆞᆯ 슈)만. 산슈·인슈 같은 이름씨는 그대로
         if d and not (d == n('즉') and pre in (n('그런'), n('이런'), n('뎌런'), n('져런'), n('블연'), n('불연'))): return pre, rest   # 그런즉·불연즉은 굳은 말
     return None
+# 2026-12-21 저장소 주인이 정함: 11 인물 묘사·성어로 쓰는 네 글자 한자어는 붙인다(셩ᄒᆡᆼᄉᆞ덕, 칠쳑장신, ᄃᆡ경실ᄉᆡᆨ)
+# 네 글자 한자어인지는 사이트 한자 사전으로 본다: web/hj_dict.json(옛 표기, 장서각 병기)에 네 글자로 있거나,
+# 두 글자 가운데 하나 이상이 옛 표기 한자어이고 현대 표기로 바꾸면 web/hj_sy.json(성어 사전)에 있는 말. 숫자만으로 된 말은 뺀다
+import os, itertools, json as _json
+_WEB = os.path.join(os.path.dirname(os.path.abspath(globals().get('__file__', 'training/sp_norm.py'))), '..', 'web')
+HJ_OLD4, HJ_OLD2, HJ_SY4 = set(), set(), set()
+def _load_hj():
+    if HJ_OLD2: return
+    d = _json.load(open(os.path.join(_WEB, 'hj_dict.json')))
+    for k in ('a', 'c'):
+        for w, h in d[k].items():
+            hh = h if isinstance(h, str) else (h[0] if h else '')
+            g = syl(n(w))
+            if len(g) == 4 and len(hh) == 4: HJ_OLD4.add(n(w))
+            if k == 'a' and len(g) == 2: HJ_OLD2.add(n(w))
+    HJ_SY4.update(w for w in _json.load(open(os.path.join(_WEB, 'hj_sy.json'))) if len(w) == 4)
+_PAL = {'\u1163': '\u1161', '\u1167': '\u1165', '\u116d': '\u1169', '\u1172': '\u116e', '\u1168': '\u1166', '\u1164': '\u1162'}
+def _modern(g):   # 옛 표기 한 글자 → 현대 표기 후보들
+    d = unicodedata.normalize('NFD', g)
+    if not d or not '\u1100' <= d[0] <= '\u1112': return [g]
+    i, v, f = d[0], d[1:2], d[2:]
+    v = {'\u119e': '\u1161', '\u11a1': '\u1162'}.get(v, v)
+    if i in '\u1103\u1110' and v in ('\u1175', '\u1163', '\u1167', '\u116d', '\u1172'): i = {'\u1103': '\u110c', '\u1110': '\u110e'}[i]
+    if i in '\u1109\u110c\u110e': v = _PAL.get(v, v)
+    if v == '\u1174' and i != '\u110b': v = '\u1175'
+    out = [n(i + v + f)]
+    for a, bs in (('\u1102', '\u1105\u110b'), ('\u110b', '\u1105\u1102'), ('\u1105', '\u1102\u110b')):
+        if i == a: out += [n(b + v + f) for b in bs]
+    return out
+_NUMS = set(syl(n('일이삼ᄉᆞ사오륙뉵칠팔구십ᄇᆡᆨ백쳔천만')))
+_HJ4C = {}
+def is_hj4(w):
+    r = _HJ4C.get(w)
+    if r is None:
+        _load_hj(); g = syl(w)
+        r = len(g) == 4 and not all(x in _NUMS for x in g) and (w in HJ_OLD4 or ((''.join(g[:2]) in HJ_OLD2 or ''.join(g[2:]) in HJ_OLD2)
+            and any(''.join(c) in HJ_SY4 for c in itertools.product(*[_modern(x) for x in g]))))
+        _HJ4C[w] = r
+    return r
+HJ4_TAIL = sorted(set(S('이 을 를 ᄋᆞᆯ ᄅᆞᆯ 은 는 ᄂᆞᆫ ᄋᆞᆫ 의 과 와 로 으로 ᄋᆞ로 에 이라 이오 이니 이며 도 ᄒᆞ ᄒᆞ고 ᄒᆞ니 ᄒᆞ여 ᄒᆞ야 ᄒᆞᆫ ᄒᆞ며 ᄒᆞ더라 ᄒᆞ믈 ᄒᆞ미 ᄒᆞᆷ을 ᄒᆞ시고 ᄒᆞ시니 하고 하니 하여 하야 한')), key=len, reverse=True)
+def join_hj4(ws, cnt, ex):
+    out = []; i = 0
+    while i < len(ws):
+        w = ws[i]
+        if i + 1 < len(ws) and len(syl(w)) == 2 and PUNC_END.sub('', w) == w:
+            g = syl(ws[i + 1]); rest = PUNC_END.sub('', ''.join(g[2:]))
+            if len(g) >= 2 and (rest == '' or rest in HJ4_TAIL) and is_hj4(w + ''.join(g[:2])):
+                cnt['네 글자 한자어 붙임'] += 1
+                if len(ex['네 글자 한자어 붙임']) < 12: ex['네 글자 한자어 붙임'].append(w + ' ' + ws[i + 1])
+                out.append(w + ws[i + 1]); i += 2; continue
+        out.append(w); i += 1
+    return out
 def norm_line(l, N, cnt, ex):
     ws = []; keep = set()      # keep: 일부러 나눈 낱말 자리(다시 붙이지 않음)
     for w in n(l).split():
@@ -136,7 +188,7 @@ def norm_line(l, N, cnt, ex):
             if t and 1 <= len(syl(p)) <= 3 and p not in STOP and not VERBEND.search(p) and not any(p.endswith(a) for a in ATT) and attested(p + t, 2):
                 merge('이름+호칭 붙임'); continue
         out.append(w)
-    return ' '.join(out)
+    return ' '.join(join_hj4(out, cnt, ex))
 if __name__ == '__main__':
     tr = gzip.open(SP_DIR + 'sp_train3.txt.gz', 'rt').read().split('\n')
     N = nouns(tr)
