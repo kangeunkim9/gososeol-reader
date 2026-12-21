@@ -491,6 +491,7 @@ p,li,dd,summary{text-wrap:pretty}
     <div class="panel" id="textPanel">
       <div class="ph">
         <h2 id="textTitle">판독문</h2><small class="foldNote">접어 두었어요. 띄어쓴 글을 고치면 판독문도 같이 바뀌어요</small><span class="sp"></span>
+        <button id="rereadBtn" type="button" hidden>이 면 판독 다시 하기</button>
         <button id="foldBtn" type="button" aria-pressed="false" title="판독문 행 목록을 접고 원문 사진과 띄어쓴 글만 나란히 봅니다">판독문 접기</button>
         <button id="cmpBtn" type="button" aria-pressed="false" title="고소설 OCR이 읽은 글과 고친 글을 글자 단위로 견주고, 고친 곳마다 유형을 붙입니다">고친 곳 대조</button>
         <button id="copyPage">이 면 복사</button>
@@ -2151,13 +2152,12 @@ function renderCurrent(partial){
   tools.append(add,addB,hint); body.appendChild(tools);
   // 면 전체에 대한 것(두 면 나누기·다시 읽기·비고)은 띄어쓴 글 바로 아래에 둔다
   const ptools=document.createElement('div'); ptools.className='linetools pagetools'; ptools.append(lab);
-  if (state.file && !P.sample){
-    const rb=document.createElement('button'); rb.type='button'; rb.textContent='이 면 판독 다시 하기';
-    rb.title='판독문이 이상하게 나왔을 때 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요';
+  // 이 면 판독 다시 하기: 판독문 머리의 '판독문 접기' 왼쪽에 늘 둔다(판독문을 접어도 보이게)
+  { const rb=$('rereadBtn'); rb.hidden=!(state.file && !P.sample);
     const spread = !!(P.split || P.side || P.W>P.H*1.15);   // 펼친 면(두 쪽이 한 사진에)이면 다시 읽기 전에 두 면 나눈 자리를 함께 확인한다
-    if (spread) rb.title='두 면을 가른 자리를 먼저 확인한 뒤 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요';
-    rb.onclick=()=>{ if (state.running){ setMsg('지금 읽는 중이에요. 다 읽은 뒤에 다시 눌러 주세요.'); return; } spread ? openSplit(P,true) : rereadPage(P); }; ptools.insertBefore(rb, lab);
-  }
+    rb.title = spread ? '두 면을 가른 자리를 먼저 확인한 뒤 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요'
+                      : '판독문이 이상하게 나왔을 때 이 면을 지금 판독 모델로 처음부터 다시 읽습니다. 이미 고친 곳은 새 판독문 위에 옮겨 붙여요';
+    rb.onclick=()=>{ if (state.running){ setMsg('지금 읽는 중이에요. 다 읽은 뒤에 다시 눌러 주세요.'); return; } spread ? openSplit(P,true) : rereadPage(P); }; }
   renderCtx(P);
   if (carryNote) $('spBody').appendChild(carryNote);
   $('spBody').appendChild(spacedSection(P)); $('spBody').appendChild(ptools); $('spPanel').hidden=false;
