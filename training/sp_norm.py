@@ -36,7 +36,7 @@ def attested(prefix, k=3):
     return PREF[prefix] >= k
 # 2026-12-11 저장소 주인이 더 정함: 6 수+단위는 띄운다(ᄒᆞᆫ 번, 삼 년)  7 지시어+명사는 띄운다(이 날, 그 ᄯᆡ)
 # 8 부정·보조 용언은 붙인다(아니ᄒᆞ다, 못ᄒᆞ다, 갈ᄃᆞᆺᄒᆞ니, 업시ᄒᆞ다)  9 굳은 말은 붙인다(그런고로, 여ᄎᆞ여ᄎᆞ, 엇지ᄒᆞ리오)
-NUM = S('ᄒᆞᆫ 한 두 세 셰 네 다ᄉᆞᆺ 다섯 여ᄉᆞᆺ 여섯 닐곱 일곱 여ᄃᆞᆲ 여덟 아홉 열 일 이 삼 ᄉᆞ 사 오 륙 뉵 칠 팔 구 십 ᄇᆡᆨ 백 쳔 천 만')
+NUM = S('여러 두어 몃 몇 ᄒᆞᆫ 한 두 세 셰 네 다ᄉᆞᆺ 다섯 여ᄉᆞᆺ 여섯 닐곱 일곱 여ᄃᆞᆲ 여덟 아홉 열 일 이 삼 ᄉᆞ 사 오 륙 뉵 칠 팔 구 십 ᄇᆡᆨ 백 쳔 천 만')
 UNIT = S('번 년 날 ᄃᆞᆯ ᄒᆡ 가지')
 NUM_SKIP = set(S('ᄒᆞᆫ가지 한가지 오날 만날 이번 그번'))   # 같은 뜻(한가지로), 오늘, 만나다, 이번은 한 말로 둔다
 DEM = S('이 그 뎌 져 저')
@@ -142,6 +142,67 @@ def join_hj4(ws, cnt, ex):
                 out.append(w + ws[i + 1]); i += 2; continue
         out.append(w); i += 1
     return out
+# 2026-12-21 저장소 주인이 정함(추천안 그대로): 12 합성 동사는 붙인다(도라오다·나아가다·드러가다·살펴보다·가져오다·니러나다)
+# 13 '이ᄀᆞᆺ치'(이같이)는 붙이고 '이 ᄀᆞᆺᄐᆞᆫ'(이 같은)은 띄운다  14 '쇽졀업시·브졀업시·어히업셔' 같은 한 낱말은 붙인다
+# 15 의존 명사 'ᄃᆡ(데)·등·쟈(者)'도 띄운다(비ᄒᆞᆯ ᄃᆡ, 신 등, 잇ᄂᆞᆫ 쟤)  16 되풀이 감탄사는 띄운다(ᄋᆡ고 ᄋᆡ고)
+# (4 '여러·두어·몃'+단위 띄움은 위의 NUM에 넣음)
+def _a(w):   # 아래아를 ㅏ로 바꿔 비교
+    return n(unicodedata.normalize('NFD', w).replace('\u119e', '\u1161'))
+COMPV = {'도라': ('오', '와', '가', '보', '셔'), '나아': ('가', '오', '와'), '드러': ('가', '오', '와'),
+         '살펴': ('보',), '가져': ('오', '가', '와'), '니러': ('나',), '이러': ('나',)}
+COMPV = {n(k): tuple(n(x) for x in v) for k, v in COMPV.items()}
+DEMS = set(S('이 그 뎌 져 저'))
+LIKE_ADV = re.compile(n('^(ᄀᆞᆺ치|갓치|ᄀᆞ치|가치|ᄀᆞᆺ티|ᄀᆞ티|갓티|ᄀᆞᆺ이|갓이)(도|나|ᄂᆞᆫ|는)?$'))
+LIKE_ANY = re.compile(n('^(ᄀᆞᆺ|갓|ᄀᆞᄐ|ᄀᆞ트|ᄀᆞᆺᄐ|ᄀᆞᆺ트|갓ᄐ|갓트|ᄀᆞᆺ흐|갓흐|ᄀᆞᆺ흔|갓흔|ᄀᆞᄐᆞ|ᄀᆞᆺᄐᆞ)'))
+UPSI_HEAD = set(S('쇽졀 속졀 속절 쇽절 브졀 부졀 브절 부절 어히 어이 ᄒᆞ염 하염 간ᄃᆡ 간데 쳘'))
+DEP_D = set(S('ᄃᆡ ᄃᆡ가 ᄃᆡ를 ᄃᆡᄅᆞᆯ ᄃᆡᄂᆞᆫ ᄃᆡ도 ᄃᆡ업다 ᄃᆡ업ᄉᆞ니 데'))
+DEP_J = set(S('쟈 쟤 쟈ᄂᆞᆫ 쟈ᄅᆞᆯ 쟈의 쟈도 쟈ㅣ'))
+DEUNG_HEAD = set(S('신 쇼신 소신 쳡 신쳡 너희 우리 노신 쇼뎨 소뎨 뎨 졔'))
+INTJ = set(S('ᄋᆡ고 애고 ᄋᆡ구 애구 어화 어하'))
+def rules_1221(ws, cnt, ex):
+    def note(k, s):
+        cnt[k] += 1
+        if len(ex[k]) < 12: ex[k].append(s)
+    out = []
+    for w in ws:
+        core = PUNC_END.sub('', w); tail = w[len(core):]; g = syl(core)
+        # 16 되풀이 감탄사
+        if len(g) == 4 and ''.join(g[:2]) == ''.join(g[2:]) and ''.join(g[:2]) in INTJ:
+            note('감탄사 되풀이 띄움', w); out += [''.join(g[:2]), ''.join(g[2:]) + tail]; continue
+        # 13 지시어+ᄀᆞᆺ다 꼴(이 ᄀᆞᆺᄐᆞᆫ)은 띄움
+        if len(g) >= 3 and g[0] in DEMS:
+            r = ''.join(g[1:])
+            if LIKE_ANY.match(r) and not LIKE_ADV.match(r):
+                note('지시어+ᄀᆞᆺ다 띄움', w); out += [g[0], r + tail]; continue
+        # 15 의존 명사 ᄃᆡ(ㄹ 뒤)·쟈(ㄴ·ㄹ 뒤)
+        done = False
+        for k in range(2, len(g)):
+            pre, rest = ''.join(g[:k]), ''.join(g[k:])
+            fin = unicodedata.normalize('NFD', g[k - 1])[-1]
+            if (rest in DEP_D and fin == '\u11af') or (rest in DEP_J and fin in ('\u11ab', '\u11af')):
+                note('의존 명사(ᄃᆡ·쟈) 띄움', w); out += [pre, rest + tail]; done = True; break
+        if done: continue
+        # 15 등(신등 → 신 등)
+        for h in DEUNG_HEAD:
+            if core.startswith(h) and core[len(h):] in set(S('등 등이 등은 등을 등ᄋᆞᆫ 등의 등이라')) :
+                note('의존 명사(등) 띄움', w); out += [h, core[len(h):] + tail]; done = True; break
+        if done: continue
+        out.append(w)
+    # 12 합성 동사, 13 이ᄀᆞᆺ치, 14 ~업시: 갈린 것을 붙임
+    res = []
+    for w in out:
+        p = res[-1] if res else None
+        if p is not None and PUNC_END.sub('', p) == p:
+            g = syl(w)
+            hp = COMPV.get(n(p)) or COMPV.get(_a(p))
+            if hp and g and any(_a(g[0]).startswith(_a(x)) for x in hp):
+                note('합성 동사 붙임', p + ' ' + w); res[-1] = p + w; continue
+            if p in DEMS and LIKE_ADV.match(PUNC_END.sub('', w)):
+                note('이ᄀᆞᆺ치 붙임', p + ' ' + w); res[-1] = p + w; continue
+            if p in UPSI_HEAD and w.startswith(n('업')):
+                note('~업시 한 낱말 붙임', p + ' ' + w); res[-1] = p + w; continue
+        res.append(w)
+    return res
 def norm_line(l, N, cnt, ex):
     ws = []; keep = set()      # keep: 일부러 나눈 낱말 자리(다시 붙이지 않음)
     for w in n(l).split():
@@ -188,7 +249,7 @@ def norm_line(l, N, cnt, ex):
             if t and 1 <= len(syl(p)) <= 3 and p not in STOP and not VERBEND.search(p) and not any(p.endswith(a) for a in ATT) and attested(p + t, 2):
                 merge('이름+호칭 붙임'); continue
         out.append(w)
-    return ' '.join(join_hj4(out, cnt, ex))
+    return ' '.join(rules_1221(join_hj4(out, cnt, ex), cnt, ex))
 if __name__ == '__main__':
     tr = gzip.open(SP_DIR + 'sp_train3.txt.gz', 'rt').read().split('\n')
     N = nouns(tr)
