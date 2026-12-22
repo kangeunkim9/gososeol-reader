@@ -65,7 +65,7 @@ button.stopbtn{background:var(--warn);color:var(--bg);border-color:var(--warn);f
 button:disabled{opacity:.5;cursor:default}
 /* 입력 띠 */
 .teach .thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px} .teach .thead h2{margin:0} .teach .thead .lead{flex:1 1 30em;margin:0;color:var(--muted)} .teach .thead button{flex:0 0 auto}
-.teach .tbody{flex-basis:100%;margin-top:4px;display:grid;gap:10px} .teach .tbody[hidden]{display:none} .teach .trainbar{flex-basis:100%}
+.teach .tbody{flex-basis:100%;margin-top:4px;display:grid;gap:10px} .teach .tbody[hidden]{display:none}
 .teach{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:16px}
 .teach[hidden]{display:none}
 .teach>div:first-child{flex:1 1 420px;min-width:0}
@@ -243,7 +243,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .trainbar .done{color:var(--ok);font-weight:600}
 .trainbar input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:11em;max-width:100%}
 .trainbar .trainnote{flex-basis:100%;font-size:.78rem}
-.go .trainbar{flex-basis:100%}
 .go #trainBy{font:inherit;font-size:.88rem;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:10em;max-width:100%}
 .pages button .s{color:var(--ok)}
 .pages button[aria-current="true"] .s{color:inherit}
@@ -367,9 +366,8 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 .stats .statsnote{grid-column:1/-1;font-size:.92rem;color:var(--muted)}
 @media (max-width:700px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .drop{flex-wrap:wrap;padding:24px} .drop .pick{margin-left:0} }
 /* 화면 둘(12월 20일): 첫 화면(제목·넣는 칸·정확도·참여)과 판독 화면(쪽 목록·사진·판독문). body.work이면 판독 화면 */
-body:not(.work) :is(#pages,#bench,.foot,#stepbar,#spaceBox,.workhead){display:none!important}
-body.work :is(.hero,.stats,.intake .drop,.intake #trySample,.teach .thead,.teach .tbody){display:none!important}
-body.work .teach{background:none;padding:0}
+body:not(.work) :is(#pages,#bench,.foot,#stepbar,#trainbar,#spaceBox,.workhead){display:none!important}
+body.work :is(.hero,.stats,.intake .drop,.intake #trySample,.teach){display:none!important}
 body.work .intake .opts{margin-top:0}
 .workhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .workhead b{font-size:1.15rem;font-weight:700;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
@@ -380,6 +378,11 @@ body.work .intake .opts{margin-top:0}
 button,.btn{border-radius:8px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .stepbar{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface)}
+/* 학습용으로 보내기 띠(12월 22일 이용자 의견): 한 장만 고칠 때(.stick)는 '한 면씩 읽기' 막대처럼 화면 아래에 붙인다. 한 면씩 넘길 때는 막대 위에 보낸 기록만 한 줄로 */
+.trainbar{border:0;border-radius:0;background:none;padding:4px 0}
+.trainbar.stick{border-top:1px solid var(--line);background:var(--surface);padding:10px 14px;margin:12px 0;position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.trainbar.stick button{min-height:40px;padding:0 18px;font-size:.95rem;margin-left:auto}
+.trainbar .bad{color:var(--warn);font-weight:600}
 /* 한 면씩 읽기 막대의 한자 병기: '한자 병기' 글씨는 빼고(단추 이름과 겹침), 면 고르기와 단추를 '다음 면으로' 단추와 같은 높이로 (12월 20일) */
 .stepbar .hjrow .hjlab{display:none}
 .stepbar .hjrow{gap:8px}
@@ -475,10 +478,6 @@ p,li,dd,summary{text-wrap:pretty}
       <div class="mine" id="myPages" hidden></div>
       </div>
     </div>
-    <div class="trainbar" id="trainbar" hidden>
-        <p id="trainHint">모든 행을 확인한 뒤 보내 주세요. <b>고치지 않은 행도 맞는 것으로 학습</b>합니다. 읽을 수 없는 글자는 □, 반복 부호는 〃로 적어 주세요.</p>
-        <button class="primary" id="sendTrain">검수 끝, 학습용으로 보내기</button>
-      </div>
   </section>
   <nav class="pages" id="pages" aria-label="쪽"></nav>
 
@@ -510,6 +509,12 @@ p,li,dd,summary{text-wrap:pretty}
       <div id="textBody"></div>
     </div>
     <div class="panel" id="spPanel" hidden><div id="spBody"></div></div>
+  </section>
+
+  <!-- 면 사진 한 장을 고칠 때의 보내기 단추. PDF의 '다음 면으로' 단추와 같은 자리(화면 아래)에 붙는다 -->
+  <section class="trainbar" id="trainbar" hidden aria-label="학습용으로 보내기">
+    <p id="trainHint"></p>
+    <button class="primary" id="sendTrain">검수 끝, 학습용으로 보내기</button>
   </section>
 
   <section class="stepbar" id="stepbar" hidden aria-label="한 면씩 읽기">
@@ -2425,8 +2430,9 @@ function renderHjFoot(){
 }
 $('hjFoot').querySelector('.hjGo').onclick=()=>{ const P=state.pages[state.cur]; if (P) toHanja(hjPages(P, $('hjFoot').querySelector('.hjScope input:checked').value)); };
 // '한 면씩 읽기' 막대(화면 아래에 붙음)의 높이를 CSS 변수로 둬서, 판본 사진이 막대에 가리지 않고 한 화면에 다 들어오게 한다
-try { const sb=$('stepbar'), setH=()=>document.documentElement.style.setProperty('--stepH', sb.hidden ? '0px' : (sb.offsetHeight+16)+'px');
-  new ResizeObserver(setH).observe(sb); new MutationObserver(setH).observe(sb,{attributes:true,attributeFilter:['hidden']}); setH(); } catch(e){}
+// 한 장만 고칠 때 아래에 붙는 '학습용으로 보내기' 띠도 똑같이 센다
+try { const sb=$('stepbar'), tb=$('trainbar'), setH=()=>{ const b=!sb.hidden ? sb : !tb.hidden && tb.classList.contains('stick') ? tb : null; document.documentElement.style.setProperty('--stepH', b ? (b.offsetHeight+16)+'px' : '0px'); };
+  const ro=new ResizeObserver(setH), mo=new MutationObserver(setH); for (const b of [sb,tb]){ ro.observe(b); mo.observe(b,{attributes:true,attributeFilter:['hidden','class']}); } setH(); } catch(e){}
 function renderStep(){
   renderHjFoot();
   const S=state.step, bar=$('stepbar'), P=state.pages[state.cur];
@@ -2471,11 +2477,12 @@ function renderTrain(){
     const d=sentDoc(P), n=P.lines.filter(lchg).length;
     // 책을 한 면씩 넘기며 고칠 때는 '이 면 다 고쳤어요, 다음 면으로'가 보내기까지 하므로 보내기 단추는 한 면만 받았을 때만 보인다
     const step=!!state.step;
-    $('sendTrain').hidden = step;
+    $('sendTrain').hidden = step; bar.classList.toggle('stick', !step);
     $('sendTrain').textContent = d ? '고친 내용으로 다시 보내기' : '검수 끝, 학습용으로 보내기';
     const sentAt = d ? `<span class="done">학습용으로 보냈습니다</span> (${new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}, 고친 행 ${d.lines.filter(lchg).length}개). ` : '';
     $('trainHint').innerHTML = d ? sentAt + (step ? '더 고쳤다면 다음 면으로 넘어갈 때 다시 보내요.' : '더 고쳤다면 다시 보내 주세요.')
       : step ? '' : `모든 행을 확인한 뒤 보내 주세요. <b>고치지 않은 행도 맞는 것으로 학습</b>합니다. 읽을 수 없는 글자는 □, 반복 부호는 〃로 적어 주세요.${n?` 지금 고친 행 ${n}개.`:''}`;
+    if (P._sendErr && !step) $('trainHint').innerHTML = `<span class="bad">${esc(P._sendErr)}</span>`;   // 단추가 아래에 있어 위쪽 알림이 안 보일 수 있으니 여기에도 적는다
     $('trainHint').hidden = !$('trainHint').innerHTML;   // 한 면씩 넘길 때는 안내 줄을 없앤다(□·〃는 '치는 법'에 있음)
     if (step && [...bar.children].every(c=>c.hidden || !c.textContent.trim() && !c.matches('input'))) bar.hidden=true;   // 보일 것이 없으면 띠째 숨긴다
   }
@@ -2489,7 +2496,7 @@ function trainSpace(P){ if (!P.spDone) return {}; return {spaced:spacedOf(P), sp
 try { $('trainBy').value = localStorage.getItem('trainBy')||''; } catch(e){}
 $('trainBy').addEventListener('change',()=>{ try { localStorage.setItem('trainBy',$('trainBy').value.trim()); } catch(e){} });
 async function sendInbox(P){
-  const btn=$('sendTrain'); btn.disabled=true; setMsg(`${plab(P)}을 학습용으로 보내는 중…`);
+  const btn=$('sendTrain'); btn.disabled=true; P._sendErr=''; setMsg(`${plab(P)}을 학습용으로 보내는 중…`);
   try {
     const doc={src:state.name, commons:state.commons||'', page:P.no, side:P.side||'', W:P.W, H:P.H, t:P.t, bt:P.bt, cols:P.cols.map(c=>({a:c[0],c:c[1]})),
       lines:trainLines(P), ...trainSpace(P), note:(P.note||'').slice(0,2000), model:runLabel(), kind:state.runKind||state.kind, lm:!!state.useLM, by:$('trainBy').value.trim().slice(0,40), at:new Date().toISOString(), from:location.host};
@@ -2501,9 +2508,9 @@ async function sendInbox(P){
     gc('학습용보내기'); setMsg(`${plab(P)}을 학습용으로 보냈습니다. 고친 행 ${doc.lines.filter(l=>l.removed||l.added||l.text!==l.orig).length}개. 고맙습니다.`);
   } catch(e){
     const c=e&&e.code;
-    if (c==='daily_limit') setMsg('오늘 받을 수 있는 분량이 찼습니다. 내일 다시 보내 주세요.', true);
-    else if (c==='too_large') setMsg('면 사진이 너무 큽니다. 더 작은 사진으로 다시 올려 주세요.', true);
-    else setMsg('보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. ('+(c||e)+')', true);
+    if (c==='daily_limit') setMsg(P._sendErr='오늘 받을 수 있는 분량이 찼습니다. 내일 다시 보내 주세요.', true);
+    else if (c==='too_large') setMsg(P._sendErr='면 사진이 너무 큽니다. 더 작은 사진으로 다시 올려 주세요.', true);
+    else setMsg(P._sendErr='보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. ('+(c||e)+')', true);
   } finally { btn.disabled=false; renderTrain(); }
 }
 function reportIssue(){
@@ -2569,10 +2576,10 @@ $('reportClose').onclick=()=>reportShow(false);
 const VAL_CNTS=['00047982702','00047982713','00082399759','00047982705','00047982712','00082399746','00047982703','00047982715','00082399752','00047982717','00082400038','00047993855','00047982724','00082399726','00047982726','00082399723','00109637790','00047982722','00047982718','00047982711','00047987469','00047993849','00047993848','00047982690','00047982688','00047982691','00047982692','00047982695','00082399882','00047969818','00082400134','00082400136','00047982698','00047982762','K4-6860','심쳥젼_하버드','졍두경젼_하버드'];
 function isValBook(){ const s=String(state.commons||'')+' '+String(state.name||''); const n=s.normalize('NFC'); return VAL_CNTS.some(id=>n.includes(id)) || /금향/.test(s.normalize('NFC')); }
 async function sendTrain(){
-  if (isValBook()){ setMsg('이 책은 고소설 OCR 성능을 재는 검증용 작품(또는 같은 판)이라 학습용으로 받지 않아요. 판독문은 저장하거나 복사해서 쓰세요.', true); return; }
+  if (isValBook()){ const V=state.pages[state.cur]; setMsg(V._sendErr='이 책은 고소설 OCR 성능을 재는 검증용 작품(또는 같은 판)이라 학습용으로 받지 않아요. 판독문은 저장하거나 복사해서 쓰세요.', true); renderTrain(); return; }
   const P0=state.pages[state.cur]; if (P0 && !P0.sample && !(DB && ASSETS) && CFG.inbox) return sendInbox(P0);
   const P=state.pages[state.cur]; if (!P || !DB || !ASSETS || P.sample) return;
-  const btn=$('sendTrain'); btn.disabled=true; setMsg(`${plab(P)}을 학습용으로 보내는 중…`);
+  const btn=$('sendTrain'); btn.disabled=true; P._sendErr=''; setMsg(`${plab(P)}을 학습용으로 보내는 중…`);
   try {
     const key=pageKey(P), prev=SENT.get(key);
     let image = P.imageId || (prev && prev.image);
@@ -2585,9 +2592,9 @@ async function sendTrain(){
     gc('학습용보내기'); setMsg(`${plab(P)}을 학습용으로 보냈습니다. 고친 행 ${doc.lines.filter(l=>l.removed||l.added||l.text!==l.orig).length}개.`);
   } catch(e){
     const c=e&&e.code;
-    if (c==='quota_exceeded'||c==='quota_or_state') setMsg('학습 자료 저장 공간이 찼습니다. 고전소설 연구실에 알려 주세요.', true);
-    else if (c==='not_granted'||c==='invalid_argument') setMsg('이 계정은 학습 자료를 보낼 권한이 없습니다. 고소설 OCR 공유 설정에서 기여자 이상 권한이 필요합니다.', true);
-    else setMsg('보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. ('+(c||e)+')', true);
+    if (c==='quota_exceeded'||c==='quota_or_state') setMsg(P._sendErr='학습 자료 저장 공간이 찼습니다. 고전소설 연구실에 알려 주세요.', true);
+    else if (c==='not_granted'||c==='invalid_argument') setMsg(P._sendErr='이 계정은 학습 자료를 보낼 권한이 없습니다. 고소설 OCR 공유 설정에서 기여자 이상 권한이 필요합니다.', true);
+    else setMsg(P._sendErr='보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. ('+(c||e)+')', true);
   } finally { btn.disabled=false; renderTrain(); }
 }
 $('sendTrain').onclick=sendTrain;
