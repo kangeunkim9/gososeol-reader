@@ -71,6 +71,10 @@ td{white-space:normal} td:first-child{white-space:nowrap;font-weight:600}
 .two{display:grid;gap:10px;margin-top:4px}
 .team{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px} .team li{display:grid;grid-template-columns:5em 1fr;gap:4px 14px} .team b{font-weight:700} .team span{color:var(--muted)}
 @media (max-width:520px){ .team li{grid-template-columns:1fr} }
+.log{list-style:none;margin:10px 0 0;padding:0} .log li{display:grid;grid-template-columns:5.6em 3.4em minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.log time{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap} .log p{margin:0} .log p b{margin-right:4px}
+.log .tag{justify-self:start;font-size:.78rem;padding:1px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap} .log .tag.m{background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media (max-width:520px){ .log li{grid-template-columns:auto 1fr} .log p{grid-column:1/-1} }
 @media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
 .two>div{background:var(--bg);border-radius:8px;padding:10px 14px}
 .two h3{font:600 .92rem/1.3 var(--f-ui);margin:0 0 4px}
@@ -98,7 +102,7 @@ p,li,dd,summary{text-wrap:pretty}
   <header class="top"><a class="brand" href="./"><b>옛한글 고소설 OCR</b><small>성균관대학교 국어국문학과 고전소설 연구실</small></a><nav class="topnav" aria-label="주 메뉴"><a href="./">판독</a><a href="about.html" aria-current="page">고소설 OCR 안내</a><a href="contributors.html">함께 고친 사람들</a></nav></header>
   <h1>고소설 OCR 안내</h1>
   <p class="lede">고소설 OCR이 어떻게 읽는지, 얼마나 맞히는지, 올린 자료가 어디로 가는지 정리했어요. 화면 쓰는 법은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/docs/%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용법</a>에 있어요.</p>
-  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a> · <a href="#team">만든 사람들</a></nav>
+  <nav class="toc" aria-label="차례"><a href="#how">어떻게 읽나</a> · <a href="#acc">정확도</a> · <a href="#data">자료는 어디로</a> · <a href="#save">저장</a> · <a href="#hanja">한자 자동 병기</a> · <a href="#updates">업데이트 기록</a> · <a href="#team">만든 사람들</a></nav>
 
   <section id="how">
     <h2>어떻게 읽나</h2>
@@ -173,6 +177,22 @@ p,li,dd,summary{text-wrap:pretty}
       <li>얼마나 맞나(사전·학습에 넣지 않은 유이양문록 권11로 잼): 사전이 미리 단 곳은 10곳 중 7곳꼴로 맞고, LLM(DeepSeek)은 사람이 단 병기의 72%를 후보로 잡아요.</li>
     </ul>
     <p class="note">사전은 장서각 원문 텍스트와 국립국어원 21세기 세종계획 역사 말뭉치의 '표기(漢字)' 병기 약 16만 곳으로 만들었어요(검증 작품 뺌). 성어와 낱말 뜻풀이는 국립국어원 <a href="https://opendict.korean.go.kr" target="_blank" rel="noopener">우리말샘</a>(CC BY-SA 2.0 KR)과 <a href="https://github.com/libhangul/libhangul" target="_blank" rel="noopener">libhangul</a> 한자 사전(BSD-3)을 썼어요. 사전은 CC BY-NC 4.0(출처 표시, 비영리)으로 공개하고, 자세한 출처는 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>에 있어요.</p>
+  </section>
+
+  <section id="updates">
+    <h2>업데이트 기록</h2>
+    <p>지금 쓰는 모델: <b>판독 1.0.0</b> · <b>언어(보정) 1.0.0</b> · <b>띄어쓰기 2.0.0</b></p>
+    <ul class="log">
+      <li><time>12월 22일</time><span class="tag m">모델</span><p><b>띄어쓰기 모델 2.0.0</b> 앞뒤 글을 더 넓게 보고, 1권 첫머리(제목·권차·가계 소개)를 더 잘 띄어요.</p></li>
+      <li><time>12월 22일</time><span class="tag">화면</span><p><b>보내기 버튼 자리</b> 사진 한 장을 고칠 때도 학습용으로 보내기 버튼이 화면 아래에 있어요.</p></li>
+      <li><time>12월 21일</time><span class="tag m">모델</span><p><b>띄어쓰기 모델 1.1.0</b> 고소설에 되풀이되는 상투 표현의 띄어쓰기를 한 가지로 맞춰 다시 학습했어요.</p></li>
+      <li><time>12월 21일</time><span class="tag">화면</span><p><b>새 이름과 글꼴</b> 이름을 ‘옛한글 고소설 OCR’로 바꾸고, 옛한글 글꼴을 본명조로 바꿨어요. 키운 원문 사진은 마우스로 끌어 옮길 수 있어요.</p></li>
+      <li><time>12월 20일</time><span class="tag">화면</span><p><b>새 화면</b> 첫 화면과 판독 화면을 나누고 이 안내 쪽을 만들었어요. 문제 알리기에 보던 면과 화면 캡처를 붙일 수 있어요.</p></li>
+      <li><time>12월 19일</time><span class="tag">화면</span><p><b>돋보기와 한자 병기</b> 원문 사진에 돋보기와 크게·작게 보기가 생겼어요. 한자 병기에 성어 사전을 더했어요.</p></li>
+      <li><time>12월 18일</time><span class="tag">화면</span><p><b>필사본 행 찾기</b> 놓친 행을 메워 읽고, 옛한글 자판으로 옛 겹모음을 모두 칠 수 있어요.</p></li>
+      <li><time>12월 17일</time><span class="tag m">모델</span><p><b>판독 모델 1.0.0</b> 서울대 구운몽 필사본과 이용자가 고쳐 보낸 면을 더 배웠어요. 지금 쓰는 모델이에요.</p></li>
+    </ul>
+    <p class="note">2026년 기록이에요. 모델을 바꿀 때 잰 점수와 자세한 내용은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/CHANGELOG.md" target="_blank" rel="noopener">모델 버전 기록(GitHub)</a>에 있어요.</p>
   </section>
 
   <section id="team">
