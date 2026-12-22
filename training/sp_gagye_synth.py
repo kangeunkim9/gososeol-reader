@@ -56,5 +56,32 @@ def make(n, seed=0, split='train'):
                 s += f" {nfc(r.choice(('왕의 일뎨ᄂᆞᆫ', 'ᄎᆞ뎨ᄂᆞᆫ', '필뎨ᄂᆞᆫ')))} {r.choice(OFF)} {sur}{nfc('공의')} {nfc('명은')} {cop(name(2), 'o', r)} {nfc('ᄌᆞᄂᆞᆫ')} {cop(name(2), 'ra', r)}"
         out.append(' '.join(nfc(s).split()))
     return out
+
+# 1권 첫 줄(제목+권차+시대): 유이양문록·홍계월전 첫 면처럼 제목과 권차가 본문에 이어지는 꼴 (2026-12-22)
+T_END = W('젼 전 뎐 녹 록 긔 기 연의 긔봉 긔연 삼대록 양문록 ᄒᆡᆼ녹 문취록 츙효록 쌍룡긔')
+VOL = W('권지일 권지일 권지일 권지이 권지삼 권지상 권지샹 권지하 권지단 권지초 권일 상권 하권 단권이라 권지일이라 권지단이라 뎨일회 졔일회')
+DYN = W('대명 ᄃᆡ명 대송 ᄃᆡ송 ᄃᆡ숑 대당 ᄃᆡ당 ᄃᆡ원 대원 송 숑 명 당 한 원')
+EMP = W('인종 신종 진종 태종 ᄐᆡ종 ᄐᆡ죵 고종 문종 영종 현종 셰종 셩종 덕종 무종 태조 ᄐᆡ조')
+REIGN = W('졍통 셩화 홍치 가졍 만녁 만력 영낙 션덕 셩홰 슝졍 졍덕 홍무 경ᄐᆡ 텬슌 화평 원풍 희령 경력 ᄀᆡ원 졍관 텬보 지졍 원흥')
+def era_any(r):
+    d, e, y = r.choice(DYN), r.choice(EMP), r.choice(REIGN)
+    t = r.choice(W('의 에'))
+    return nfc(r.choice((f'{d} {y} 년간{t}', f'{d} {y} 년간{t}', f'{d} {y} 연간{t}', f'{d} {e} 황뎨 시졀{t}', f'{d} {e} 황졔 시졀{t}', f'{d} {e} 됴{t}' if False else f'{d} {e}됴{t}',
+                         f'{d} {y} 말{t}', f'{d} {y} 초{t}', f'{d} 시졀{t}', f'{d} 시졀{t}', f'{d} {e} 시졀{t}', f'{d} {e} 황뎨 {y} 년간{t}')))
+def make_open(n, seed=0, split='train'):
+    r = random.Random(seed); syl = NSYL[0::2] if split == 'train' else NSYL[1::2]
+    body = make(n, seed + 7, split); out = []
+    for b in body:
+        w = b.split()
+        # 만든 가계 소개에서 시대 부분(…의/에로 끝나는 첫 덩이)을 새 시대로 바꾼다
+        if w[0] in W('화셜 각셜 차셜'): w = w[1:]
+        k = next(i for i, x in enumerate(w) if x.endswith(nfc('년간의')) or x.endswith(nfc('년간에')) or x.endswith(nfc('시졀에')) or (i == 1 and x.endswith(nfc('의'))))
+        k = k + 1
+        nm = r.choice(SUR) + ''.join(r.choice(syl) for _ in range(r.choice((1, 2, 2)))) if r.random() < .6 else ''.join(r.choice(syl + SUR) for _ in range(r.choice((2, 3, 4))))
+        t = nm + r.choice(T_END)
+        head = [t, r.choice(VOL)] if r.random() < .75 else [r.choice(VOL)]
+        if r.random() < .5: head.append(r.choice(W('화셜 화셜 각셜 화설')))
+        out.append(' '.join(head + [era_any(r)] + w[k:]))
+    return out
 if __name__ == '__main__':
     for l in make(6, 1): print(l)
