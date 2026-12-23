@@ -1,7 +1,7 @@
 // 판독기를 고친 뒤 확인하는 기본 시험. web/ 폴더를 띄워 예시 면을 판독하고, 행 수와 첫 행을 찍는다.
 //   cd web/src && python3 build.py && cd ../tests && node smoke.js
 // 필요한 것: Node, playwright(크로미움). ONNX Runtime은 CDN에서 받는다. 인터넷이 막힌 곳에서는
-//   ORT_DIR=<onnxruntime-web의 dist 폴더> node smoke.js  로 내 컴퓨터의 파일을 쓴다.
+//   (12월 23일부터 ONNX Runtime은 web/vendor에 있어 ORT_DIR은 없어도 된다)
 // 필사본은 pilsatest.js, 옛한글 자판은 imetest.js, 예시 면이 미리 넣어 둔 결과와 같은지는 ghtest.js.
 const {chromium}=require('playwright'); const http=require('http'), fs=require('fs'), path=require('path');
 const ROOT=path.join(__dirname,'..'), ORT=process.env.ORT_DIR, PORT=+process.env.PORT||8777;

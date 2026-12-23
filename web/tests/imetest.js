@@ -4,6 +4,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1300,height:900}}); p.on('pageerror',e=>console.log('pageerror',e.message)); p.on('console',m=>{if(m.type()==='error')console.log('console',m.text())});
   await p.route('https://**',r=>r.abort());
   await p.goto('http://localhost:8783/'); await p.waitForTimeout(600);
+  await p.evaluate(()=>setView('work'));   // 첫 화면에는 판독 칸이 안 보이므로 판독 화면으로 넘어간다
   // 판독문이 접혀 있으면(처음엔 접어 둠) 펴야 행 칸에 칠 수 있다
   await p.evaluate(()=>{ if (document.getElementById('bench').classList.contains('fold')) document.getElementById('foldBtn').click(); });
   const tx=p.locator('.lines li .tx').first();
