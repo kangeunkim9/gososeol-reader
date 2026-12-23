@@ -71,7 +71,7 @@ KTR = [x for k in P5 for x in P5[k] if fw(k, x[0]) not in VF5[k]]; KVA = [x for 
 print('경판 학습', len(KTR), '행 / 검증', len(KVA), '행', flush=True)
 
 # ---------------- 2) 판독기에서 고쳐 보낸 면 → 행 자료 ----------------
-INB = '/content/inbox_lines'; os.makedirs(INB, exist_ok=True); INTR = []; nf = 0
+INB = '/content/inbox_lines'; os.makedirs(INB, exist_ok=True); INTR = []; INSRC = {}; nf = 0   # INSRC: 행 그림 → 어느 작품(파일)에서 온 면인지
 # 검증 작품과 같은 판의 면은 뺀다(inbox_filter.py, 2026-12-15까지는 금향정기만 뺐음). 같은 면을 여러 번 보냈으면 마지막 것만 쓴다
 exec(requests.get('https://raw.githubusercontent.com/kangeunkim9/gososeol-reader/main/training/inbox_filter.py', timeout=60).text, globals())
 _last = {}; _skip = collections.Counter()
@@ -98,7 +98,7 @@ for js, d in sorted(_last.values(), key=lambda x: x[0]):
             if li.get('removed') or len(txt) < 2: continue
             fn = f"{INB}/{os.path.basename(js)[:-5]}_{k:02d}"
             im.crop((max(0, int(a) - 3), t, min(im.width, int(c) + 3), bt)).save(fn + '.png')
-            INTR.append((fn + '.png', txt))
+            INTR.append((fn + '.png', txt)); INSRC[fn + '.png'] = str(d.get('src', ''))
         nf += 1
     except Exception as e: print('건너뜀', os.path.basename(js), e)
 print('고쳐 보낸 면', nf, '면 →', len(INTR), '행', flush=True)

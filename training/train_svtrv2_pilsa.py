@@ -138,14 +138,20 @@ def val_s(m):
 v0 = val_s(svm); print(f'출발점({os.path.basename(SV_INIT)[13:-3]})  경판 검증 {v0[0]*100:.2f}%  필사본 {v0[1]*100:.2f}%', flush=True)
 
 # ---------------- 4) 학습 (에폭마다 드라이브에 저장, 끊기면 이어서) ----------------
-EP = SV_EP; NAH = min(len(AHtr), 25000); NPS = min(len(PALL), 60000); REP_IN = 3; NKP = len(KTR); LR = globals().get('SV_LR', 1.5e-4)
+EP = SV_EP; NAH = min(len(AHtr), 25000); NPS = min(len(PALL), 60000); REP_IN = globals().get('SV_REP_IN', 3); REP_K = globals().get('SV_REP_K', 1); NKP = len(KTR); LR = globals().get('SV_LR', 1.5e-4)
 if SV_ADD:   # 새 작품 행이 중심, 기존 자료는 잊지 않을 만큼만. 셀에서 SV_NKP·SV_NPS·SV_NAH·SV_LR·SV_REP_BOOK로 바꿀 수 있다
     assert BK, 'book_lines.zip이 없습니다. prep_book_lines.py를 먼저 돌리세요.'
     NAH = min(len(AHtr), globals().get('SV_NAH', 1500)); NPS = min(len(PALL), globals().get('SV_NPS', 4000))
     NKP = min(len(KTR), globals().get('SV_NKP', 3000)); LR = globals().get('SV_LR', 5e-5); REP_BOOK = globals().get('SV_REP_BOOK', REP_BOOK)
 BS = 24 if torch.cuda.get_device_properties(0).total_memory > 20e9 else 12   # T4(16GB)면 12
+# 고쳐 보낸 면은 REP_IN번씩 넣되, 한 작품이 몰리지 않게 한 번에 작품(파일)당 SV_IN_CAP행까지만 새로 뽑는다(기본: 한도 없음, 2026-12-23)
+IN_CAP = globals().get('SV_IN_CAP', 10**9); INB_ = {}
+for p_, t_ in INTR: INB_.setdefault(INSRC.get(p_, ''), []).append((p_, t_))
+def in_sample(): return [x for _ in range(REP_IN) for v in INB_.values() for x in (random.sample(v, IN_CAP) if len(v) > IN_CAP else v)]
+NIN = REP_IN * sum(min(len(v), IN_CAP) for v in INB_.values())
+print(f'보낸 면 행 {len(INTR)}행, {len(INB_)}작품 → 에폭마다 {NIN}행(x{REP_IN}, 작품당 한 번에 {IN_CAP}행까지) / 경판 {NKP}행 x{REP_K}', flush=True)
 gc.collect(); torch.cuda.empty_cache(); n_oom = 0
-per = NKP + REP_IN * len(INTR) + REP_BOOK * NBK + NAH + NPS; steps = EP * (per // BS)
+per = REP_K * NKP + NIN + REP_BOOK * NBK + NAH + NPS; steps = EP * (per // BS)
 opt = torch.optim.AdamW(svm.parameters(), lr=LR, weight_decay=0.05)
 sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=steps, pct_start=0.05)
 ctc = nn.CTCLoss(blank=0, zero_infinity=True)
@@ -160,7 +166,7 @@ if os.path.exists(CKP):
         print('이어서 학습:', ep0, '에폭부터', f"({MID}걸음 뒤부터)" if MID else '', flush=True)
 print(f'한 에폭 {per}행(필사본 {NPS}), {per // BS}걸음 x {EP}에폭', flush=True)
 for ep in range(ep0, EP + 1):
-    tr = random.sample(KTR, NKP) + INTR * REP_IN + book_sample() * REP_BOOK + random.sample(AHtr, NAH) + random.sample(PALL, NPS)
+    tr = random.sample(KTR, NKP) * REP_K + in_sample() + book_sample() * REP_BOOK + random.sample(AHtr, NAH) + random.sample(PALL, NPS)
     dl = torch.utils.data.DataLoader(DSS(tr, True), batch_size=BS, shuffle=True, num_workers=4, collate_fn=cols, drop_last=True)
     svm.train(); t0 = time.time(); tot = 0; n = 0
     skip = MID if ep == ep0 else 0; MID = 0   # 끊긴 에폭은 남은 걸음만 한다(자료 순서는 새로 섞임)
