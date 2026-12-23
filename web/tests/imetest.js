@@ -29,9 +29,6 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   await p.keyboard.press('Control+KeyZ'); console.log('되돌리기:', await p.evaluate(()=>state.pages[0].lines[1].text));
   await p.keyboard.press('ArrowDown'); console.log('아래 행 active', await p.evaluate(()=>active));
   await p.screenshot({path:'/tmp/ime2.png',clip:{x:600,y:250,width:700,height:350}});
-  await p.click('#vert'); await p.waitForTimeout(300); console.log('vert before', await p.evaluate(()=>[document.documentElement.scrollWidth, scrollX])); await p.locator('.lines li .tx').nth(2).click(); await p.keyboard.press('KeyG'); await p.keyboard.press('KeyK');
-  console.log('scroll', await p.evaluate(()=>[document.documentElement.scrollWidth, scrollX, document.querySelector('.vert .lines').scrollWidth, document.querySelector('.vert .lines').clientWidth])); console.log('세로 입력:', await p.evaluate(()=>state.pages[0].lines[2].text.slice(-3)));
-  await p.screenshot({path:'/tmp/ime3.png'});
   await p.click('#imeOn'); await p.waitForTimeout(200); console.log('자판 끔: contenteditable', await p.evaluate(()=>document.querySelector('.lines li .tx').isContentEditable));
   await b.close(); srv.close();
 });
