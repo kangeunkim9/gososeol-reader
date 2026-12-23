@@ -125,6 +125,14 @@ if os.path.exists(BL):
         r = json.loads(l); t = fixt(r['text'])
         if len(G(t)) < 2 or any(c not in IDX for c in nfd(t)): continue
         BK.append((BLD + '/' + r['img'], t, r.get('book', '')))
+    # SV_BL_EXTRA: 같은 꼴의 다른 묶음(예: prep_wiki_pilsa.py가 만든 wiki_pilsa_lines.zip)도 함께 쓴다(2026-12-23)
+    for xz in globals().get('SV_BL_EXTRA', []):
+        xd = '/content/' + os.path.basename(xz)[:-4]; shutil.rmtree(xd, ignore_errors=True); n0 = len(BK)
+        with zipfile.ZipFile(xz) as z: z.extractall(xd)
+        for l in open(xd + '/lines.jsonl', encoding='utf-8'):
+            r = json.loads(l); t = fixt(r['text'])
+            if len(G(t)) >= 2 and all(c in IDX for c in nfd(t)): BK.append((xd + '/' + r['img'], t, r.get('book', '')))
+        print('더 넣은 묶음', os.path.basename(xz), len(BK) - n0, '행', flush=True)
     BKB = {}
     for p_, t_, b_ in BK: BKB.setdefault(b_, []).append((p_, t_))
     NBK = sum(min(len(v), BOOK_CAP) for v in BKB.values())

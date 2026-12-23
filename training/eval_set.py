@@ -44,6 +44,8 @@ WORKS = {
     '필사본': [110, 117, 149, 150, 96, 23, 135, 20, 27, 28],   # 135 한조삼성기봉·20 심청전(국중 23장본, 필사본)은 2026-12-13에 더함
     # 27 심청전·28 정수경전(하버드대 필사본, 흘림)은 2026-12-15에 학습 자료(작품_원문정답)에서 옮겨 더함. 사이트 모델 p7은 이 둘을 학습하지 않았다
 }
+# 위키문헌 필사본 시험용(2026-12-23, prep_wiki_pilsa.py가 만듦): EV_WORKS={'필사본': [201, 202, 203]}처럼 작품 번호를 직접 줄 수 있다. 전사문이 대부분 미교정이라 모델 비교에만 쓴다
+if 'EV_WORKS' in globals(): WORKS = EV_WORKS
 if 'EV_GROUPS' in globals(): WORKS = {g: WORKS[g] for g in EV_GROUPS}
 
 _src = requests.get(RAWG + 'training/eval_book.py', timeout=60).text

@@ -18,7 +18,7 @@
     - 사이트용으로 바꾸기: `export_svtrv2_tag.py`
     - 대량 판독: `bulk_ocr.py`
     - 성능 재기: `eval_set.py` (아래 '성능 재기'. `eval_book.py`, `eval_lm_svtrv2.py`를 불러 씀)
-    - 학습 자료 만들기: `prep_book_lines.py`(원문+정답 작품 행), `prep_pilsa_all.py`·`prep_aihub.py`(AI허브), 보내준 면 거르기 `inbox_filter.py`
+    - 학습 자료 만들기: `prep_book_lines.py`(원문+정답 작품 행), `prep_pilsa_all.py`·`prep_aihub.py`(AI허브), 위키문헌 필사본(국립한글박물관 등 민간 필사본) 행·시험용 작품 `prep_wiki_pilsa.py`(결과 `wiki_pilsa_lines.zip`은 학습 셀에서 `SV_BL_EXTRA`로 부름), 보내준 면 거르기 `inbox_filter.py`
     - 공개 자료집 만들기: 이름을 적고 보낸 면으로 CC BY 4.0 자료집(드라이브 `9_공개자료/`) `build_open_dataset.py`
     - 필사본 언어 모델 만들기: `build_lm_pilsa.py`
     - 옛한글 익히기(ByT5 분야 적응 사전학습): 말뭉치 `build_oldkor_corpus.py`(KOHICO·AI허브·행자료·장서각, 검증 작품·시험용 제외) → 학습 `pretrain_byt5_oldkor.py`
