@@ -449,9 +449,9 @@ p,li,dd,summary{text-wrap:pretty}
   </section>
 
   <section class="stats" aria-label="얼마나 맞나">
-    <div><span>경판본 글자 오류율</span><b>3.0<small>%</small></b></div>
-    <div><span>완판본</span><b>3.3<small>%</small></b></div>
-    <div><span>필사본</span><b>4.8<small>%</small></b></div>
+    <div><span>경판본 글자 오류율</span><b>3.1<small>%</small></b></div>
+    <div><span>완판본</span><b>3.2<small>%</small></b></div>
+    <div><span>필사본</span><b>4.6<small>%</small></b></div>
     <div><span>읽는 글자</span><b class="old">ᄒᆞ ᄯᅡ ᄭᅵ<small>옛한글 그대로</small></b></div>
     <a class="statsnote" href="about.html#acc">어떻게 잰 값인지 보기</a>
   </section>
@@ -568,7 +568,7 @@ p,li,dd,summary{text-wrap:pretty}
 </script>
 <script>
 // 판독 모델. 예전 10차 모델(CRNN, model_v10_*.wasm)은 12월 8일에 사이트에서 뺐다. 되살리려면 git 기록(커밋 e482e44)에서 꺼내 M10을 다시 둔다
-const MSV = {model: [0,1,2,3,4,5,6,7,8].map(i=>`model_vsvtrp11_${i}.wasm`), charset: 'charset_v10.json', fmt: 'svtr', approxMB: 92, ver: '1.0.0', label: 'SVTRv2 모델 1.0.0'};   // OpenOCR SVTRv2(Apache-2.0)를 옛한글로 다시 학습, AI허브 필사본과 원문+정답 작품(경판본 9종·완판본 2종·필사본 11종 더함)을 더 배운 판(p6), 여기에 필사본 학습 자료를 사이트와 같은 행 나누기로 다시 만들어 더 배운 판(p7), 여기에 서울대 구운몽 필사본과 고쳐 보낸 면을 더 배운 판(p11)
+const MSV = {model: [0,1,2,3,4,5,6,7,8].map(i=>`model_vsvtrp14_${i}.wasm`), charset: 'charset_v10.json', fmt: 'svtr', approxMB: 92, ver: '1.1.0', label: 'SVTRv2 모델 1.1.0'};   // OpenOCR SVTRv2(Apache-2.0)를 옛한글로 다시 학습, AI허브 필사본과 원문+정답 작품(경판본 9종·완판본 2종·필사본 11종 더함)을 더 배운 판(p6), 여기에 필사본 학습 자료를 사이트와 같은 행 나누기로 다시 만들어 더 배운 판(p7), 여기에 서울대 구운몽 필사본과 고쳐 보낸 면을 더 배운 판(p11), 여기에 위키문헌의 필사본 19종과 삼국지 필사본(1871)을 더 배운 판(p14)
 const USE = MSV;
 const CFG = {
   // 서버 판독(Modal, server/modal_app.py). 비우면 늘 내 컴퓨터에서 읽는다
