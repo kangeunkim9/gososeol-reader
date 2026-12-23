@@ -107,7 +107,7 @@ p,li,dd,summary{text-wrap:pretty}
     <ol class="steps">
       <li><span class="no">1</span><b>행 나누기</b><p>면을 세로 행으로 나눠요. 경판본·완판본은 테두리선을 지우고 먹이 몰린 곳을 따라, 필사본은 행 찾기 모델(NDLOCR-Lite)로 나눠요.</p></li>
       <li><span class="no">2</span><b>글자 읽기</b><p>행마다 판독 모델이 글자를 읽어요. 판독문은 판본 한 행이 한 줄이고, 오른쪽 행부터 차례로 놓여요. 협주(두 줄 잔글씨)는 〔 〕로 묶어요.</p></li>
-      <li><span class="no">3</span><b>보정</b><p>헷갈리는 글자는 옛 문헌에서 자모가 이어지는 빈도(언어 모델)를 보고 골라요. 판본마다 다른 빈도표와 세기를 써요.</p></li>
+      <li><span class="no">3</span><b>보정</b><p>헷갈리는 글자는 옛 문헌에서 자모가 이어지는 빈도(언어 모델)를 보고 골라요. 고소설의 말투는 판본이 달라도 거의 같아서, 여러 판본의 글을 한데 모은 빈도표 하나를 써요.</p></li>
     </ol>
   </section>
 
@@ -115,15 +115,15 @@ p,li,dd,summary{text-wrap:pretty}
     <h2>정확도</h2>
     <p>학습에 쓰지 않은 작품에서 잰 <b>글자 오류율</b>이에요. 100자에 몇 자를 틀리는지로 보면 돼요.</p>
     <div class="big">
-      <div><b>3.1%</b><span>경판본 · 16종</span></div>
-      <div><b>3.2%</b><span>완판본 · 4종</span></div>
-      <div><b>4.6%</b><span>필사본 · 10종</span></div>
+      <div><b>2.9%</b><span>경판본 · 16종</span></div>
+      <div><b>2.8%</b><span>완판본 · 4종</span></div>
+      <div><b>4.2%</b><span>필사본 · 10종</span></div>
     </div>
     <ul class="pts">
       <li>작품과 원문 상태에 따라 1~10%로 차이가 나요. 흘림이 세거나 판면이 흐리고 상한 작품은 더 높아요.</li>
       <li>판독문은 <b>검토용 초벌</b>로 쓰고, 원문과 대조해 고쳐 주세요.</li>
     </ul>
-    <p class="note">판독 모델 1.1.0, 보정 켬, 2026년 12월 23일에 잼. 판독 모델은 공개 글자 인식 모델 SVTRv2(OpenOCR)를 옛한글로 다시 학습시킨 것이에요.</p>
+    <p class="note">판독 모델 1.2.0, 보정(언어 모델 1.1.0) 켬, 2026년 12월 23일에 잼. 판독 모델은 공개 글자 인식 모델 SVTRv2(OpenOCR)를 옛한글로 다시 학습시킨 것이에요.</p>
   </section>
 
   <section id="data">
@@ -179,8 +179,9 @@ p,li,dd,summary{text-wrap:pretty}
 
   <section id="updates">
     <h2>업데이트 기록</h2>
-    <p>지금 쓰는 모델: <b>판독 1.1.0</b> · <b>언어(보정) 1.0.0</b> · <b>띄어쓰기 2.0.0</b></p>
+    <p>지금 쓰는 모델: <b>판독 1.2.0</b> · <b>언어(보정) 1.1.0</b> · <b>띄어쓰기 2.0.0</b></p>
     <ul class="log">
+      <li><time>12월 23일</time><span class="tag m">모델</span><p><b>판독 모델 1.2.0과 보정 1.1.0</b> 학습을 더 하고, 판본마다 나눠 쓰던 보정 자료를 하나로 합쳤어요. 경판본·완판본·필사본 모두 조금씩 더 잘 읽어요.</p></li>
       <li><time>12월 23일</time><span class="tag m">모델</span><p><b>판독 모델 1.1.0</b> 위키문헌에 있는 필사본 소설 19종과 삼국지 필사본을 더 배워 필사본과 완판본을 더 잘 읽어요. 경판본은 거의 그대로예요.</p></li>
       <li><time>12월 23일</time><span class="tag">화면</span><p><b>예시 면과 글꼴</b> 처음 보는 예시 면은 판독문까지 펴서 보여 줘요. 글꼴과 판독 부품을 사이트에 함께 담아, 외부 사이트가 막힌 곳에서도 열리기 쉬워졌어요.</p></li>
       <li><time>12월 22일</time><span class="tag m">모델</span><p><b>띄어쓰기 모델 2.0.0</b> 앞뒤 글을 더 넓게 보고, 1권 첫머리(제목·권차·가계 소개)를 더 잘 띄어요.</p></li>
@@ -190,7 +191,6 @@ p,li,dd,summary{text-wrap:pretty}
       <li><time>12월 20일</time><span class="tag">화면</span><p><b>새 화면</b> 첫 화면과 판독 화면을 나누고 이 안내 쪽을 만들었어요. 문제 알리기에 보던 면과 화면 캡처를 붙일 수 있어요.</p></li>
       <li><time>12월 19일</time><span class="tag">화면</span><p><b>돋보기와 한자 병기</b> 원문 사진에 돋보기와 크게·작게 보기가 생겼어요. 한자 병기에 성어 사전을 더했어요.</p></li>
       <li><time>12월 18일</time><span class="tag">화면</span><p><b>필사본 행 찾기</b> 놓친 행을 메워 읽고, 옛한글 자판으로 옛 겹모음을 모두 칠 수 있어요.</p></li>
-      <li><time>12월 17일</time><span class="tag m">모델</span><p><b>판독 모델 1.0.0</b> 서울대 구운몽 필사본과 이용자가 고쳐 보낸 면을 더 배웠어요.</p></li>
     </ul>
     <p class="note">2026년 기록이에요. 모델을 바꿀 때 잰 점수와 자세한 내용은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/CHANGELOG.md" target="_blank" rel="noopener">모델 버전 기록(GitHub)</a>에 있어요.</p>
   </section>
