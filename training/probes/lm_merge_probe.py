@@ -8,6 +8,7 @@
 #   합침+위키  합침 + 위키문헌 필사본 전사
 #   합침+위키_작게  앞의 것에서 12번 못 나온 3글자 이상 문맥을 버린 것(사이트에 올릴 만한 크기)
 # 새로 더하는 글에서 검증 작품 정답과 글자 8개 연쇄가 30% 넘게 겹치는 줄은 뺀다(같은 판의 전사가 섞이지 않게).
+# LM_STEP='크기'로 부르면(판독 결과 /content/lps_<TAG>.pkl이 있을 때, GPU 필요 없음) 사이트에 올릴 만하게 줄인 모델끼리 견준다: 드문 문맥을 몇 번 미만에서 버릴지
 # 판독(글자별 확률)은 한 번만 하고, 보정만 바꿔 다시 푼다.
 import os, re, json, gzip, zipfile, glob, math, time, random, pickle, unicodedata, collections, multiprocessing as mp, gc, requests
 import numpy as np, zlib
@@ -151,19 +152,32 @@ def run(name, M, V, groups):
     global LC, LH, LV, MEMO
     t0 = time.time(); (LC, LH), LV, MEMO = M, V, {}; gc.collect(); gc.freeze()
     J = [(i, al, be) for i, f in enumerate(F) if f['g'] in groups for al, be in AB[f['g']]]; random.Random(0).shuffle(J)
-    with mp.get_context('fork').Pool(max(2, os.cpu_count() - 1)) as pool:
+    with mp.get_context('fork').Pool(globals().get('LM_NP') or max(2, os.cpu_count() - 1)) as pool:
         for i, al, be, d in pool.imap_unordered(job, J, chunksize=4): RES.setdefault((name, F[i]['g'], (al, be)), {})[i] = d
     gc.unfreeze(); print(f'[{name}] 문맥 {len(LH):,} 표 {len(LC):,}  {time.time() - t0:.0f}초  ' + '  '.join(f'{g} {ab}: {100 * sum(v.values()) / sum(len(F[i]["ref"]) for i in v):.2f}%' for (n, g, ab), v in RES.items() if n == name), flush=True)
 
 BC, BH, V, V0 = load(CP + 'lm7_eval.gz'); PC, PH, V2, V02 = load(CP + 'lm7_pilsa_eval_1215.gz'); VV = V0 | V02
 print('자모 목록', len(V0), len(V02), len(VV), 'V', V, V2, flush=True)
 bang, pil = (BC, BH), (PC, PH); PG = ('필사본', '민간 필사본'); KG = ('경판', '완판')
-run('따로', final(bang), V, KG); run('따로', final(pil), V2, PG)
-wk = count(WIKI, VV); run('따로+위키', final(merge([bang, wk])), V, KG); run('따로+위키', final(merge([pil, wk])), V2, PG)
-sj = count(SJ, VV); al_ = merge([bang, pil, sj]); del bang, pil, sj, BC, BH, PC, PH; gc.collect()
-run('합침', final(al_), len(VV), KG + PG)
-aw = merge([al_, wk]); del al_, wk; gc.collect(); run('합침+위키', final(aw), len(VV), KG + PG)
-sm = final(prune(aw, 12)); run('합침+위키_작게', sm, len(VV), KG + PG)
+def pack(M, V):   # 사이트 파일 꼴로 눌러 담은 크기
+    x = {}
+    for k, v in M[0].items(): x.setdefault(k[:-1], [*M[1][k[:-1]], {}])[2][k[-1]] = v
+    return gzip.compress(json.dumps({'N': N, 'V': V, 'ctx': x}, ensure_ascii=False, separators=(',', ':')).encode(), 6)
+SIZE = {}
+if globals().get('LM_STEP') == '크기':
+    AB = {'경판': [(0.3, 1.0), (0.2, 0.6)], '완판': [(0.1, 0.3), (0.2, 0.6)], '필사본': [(0.2, 0.6), (0.15, 0.45)], '민간 필사본': [(0.2, 0.6), (0.15, 0.45)]}
+    run('따로', final(bang), V, KG); M = final(prune(pil, 12)); SIZE['따로'] = [len(pack(final(bang), V)) / 1e6, len(pack(M, V2)) / 1e6]; run('따로', M, V2, PG)   # 사이트 필사본 모델도 12번 미만을 버린 것
+    aw = merge([bang, pil, count(SJ, VV), count(WIKI, VV)]); del bang, pil, BC, BH, PC, PH; gc.collect()
+    for mc in (3, 5, 8, 12):
+        M = final(prune(aw, mc)); SIZE[f'합침{mc}'] = [len(pack(M, len(VV))) / 1e6]; run(f'합침{mc}', M, len(VV), KG + PG)
+    print('파일 크기(MB)', {k: [round(x, 1) for x in v] for k, v in SIZE.items()}, flush=True)
+else:
+    run('따로', final(bang), V, KG); run('따로', final(pil), V2, PG)
+    wk = count(WIKI, VV); run('따로+위키', final(merge([bang, wk])), V, KG); run('따로+위키', final(merge([pil, wk])), V2, PG)
+    sj = count(SJ, VV); al_ = merge([bang, pil, sj]); del bang, pil, sj, BC, BH, PC, PH; gc.collect()
+    run('합침', final(al_), len(VV), KG + PG)
+    aw = merge([al_, wk]); del al_, wk; gc.collect(); run('합침+위키', final(aw), len(VV), KG + PG)
+    sm = final(prune(aw, 12)); run('합침+위키_작게', sm, len(VV), KG + PG)
 
 # ---- 5) 보고: 사이트 세기의 '따로'와 견줌 ----
 OUT = []
@@ -178,8 +192,9 @@ for g in AB:
             k = r.choices(I, k=len(I)); bs.append(100 * sum(v[i] - base[i] for i in k) / sum(nref[i] for i in k))
         bs.sort(); row = {'묶음': g, '언어 모델': n, '세기': ab, '오류율': round(tot, 3), '나아짐': sum(x < 0 for x in wd.values()), '나빠짐': sum(x > 0 for x in wd.values()), '차이95': [round(bs[50], 3), round(bs[1950], 3)]}
         OUT.append(row); print(f"  {n:10s} {str(ab):11s} {tot:6.2f}%  나아짐 {row['나아짐']} / 나빠짐 {row['나빠짐']}  차이 {row['차이95']}", flush=True)
-json.dump({'모델': TAG, '결과': OUT}, open(ROOT + f'/기록/언어모델_합치기_{TAG}_1223.json', 'w'), ensure_ascii=False, indent=1)
-ctx = {}
-for k, v in sm[0].items(): ctx.setdefault(k[:-1], [*sm[1][k[:-1]], {}])[2][k[-1]] = v
-b = gzip.compress(json.dumps({'N': N, 'V': len(VV), 'ctx': ctx}, ensure_ascii=False, separators=(',', ':')).encode(), 9); open(CP + 'lm7_all_eval_1223_m12.gz', 'wb').write(b)
-print('저장 언어모델_합치기 / lm7_all_eval_1223_m12.gz', f'{len(b) / 1e6:.1f}MB', flush=True)
+json.dump({'모델': TAG, '크기MB': SIZE, '결과': OUT}, open(ROOT + f"/기록/언어모델_합치기{'_크기' if SIZE else ''}_{TAG}_1223.json", 'w'), ensure_ascii=False, indent=1)
+if not SIZE:
+    ctx = {}
+    for k, v in sm[0].items(): ctx.setdefault(k[:-1], [*sm[1][k[:-1]], {}])[2][k[-1]] = v
+    b = gzip.compress(json.dumps({'N': N, 'V': len(VV), 'ctx': ctx}, ensure_ascii=False, separators=(',', ':')).encode(), 9); open(CP + 'lm7_all_eval_1223_m12.gz', 'wb').write(b)
+    print('저장 언어모델_합치기 / lm7_all_eval_1223_m12.gz', f'{len(b) / 1e6:.1f}MB', flush=True)
