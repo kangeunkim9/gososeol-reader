@@ -18,7 +18,7 @@
     - 사이트용으로 바꾸기: `export_svtrv2_tag.py`
     - 대량 판독: `bulk_ocr.py`
     - 성능 재기: `eval_set.py` (아래 '성능 재기'. `eval_book.py`, `eval_lm_svtrv2.py`를 불러 씀)
-    - 학습 자료 만들기: `prep_book_lines.py`(원문+정답 작품 행), `prep_pilsa_all.py`·`prep_aihub.py`(AI허브), 위키문헌 필사본(국립한글박물관 등 민간 필사본) 행·시험용 작품 `prep_wiki_pilsa.py`(결과 `wiki_pilsa_lines.zip`은 학습 셀에서 `SV_BL_EXTRA`로 부름), 그 행 가운데 전사가 나쁜 것 찾기 `wiki_gt_check.py`(목록만 만듦), 보내준 면 거르기 `inbox_filter.py`, 전사가 없는 민간 필사본 64종(위키미디어 공용, 퍼블릭 도메인)을 두 모델로 읽어 믿을 만한 행을 고를 재료 만들기 `prep_self_pilsa.py`(결과 드라이브 `2_학습용_행자료/self_pilsa_parts/`. `_시험용_*`은 기준의 정확도를 재는 것이라 학습에 넣지 않는다)
+    - 학습 자료 만들기: `prep_book_lines.py`(원문+정답 작품 행), `prep_pilsa_all.py`·`prep_aihub.py`(AI허브), 위키문헌 필사본(국립한글박물관 등 민간 필사본) 행·시험용 작품 `prep_wiki_pilsa.py`(결과 `wiki_pilsa_lines.zip`은 학습 셀에서 `SV_BL_EXTRA`로 부름), 그 행 가운데 전사가 나쁜 것 찾기 `wiki_gt_check.py`(목록만 만듦), 보내준 면 거르기 `inbox_filter.py`, 전사가 없는 민간 필사본 64종(위키미디어 공용, 퍼블릭 도메인)을 두 모델로 읽어 믿을 만한 행을 고를 재료 만들기 `prep_self_pilsa.py`(결과 드라이브 `2_학습용_행자료/self_pilsa_parts/`. `_시험용_*`은 기준의 정확도를 재는 것이라 학습에 넣지 않는다), 그 가운데 믿을 만한 행만 골라 학습 묶음 만들기 `prep_self_train.py`(결과 `self_pilsa_lines.zip`은 `SV_BL_EXTRA`로 부름)
     - 공개 자료집 만들기: 이름을 적고 보낸 면으로 CC BY 4.0 자료집(드라이브 `9_공개자료/`) `build_open_dataset.py`
     - 필사본 언어 모델 만들기: `build_lm_pilsa.py`
     - 사이트 언어 모델(판본을 나누지 않고 고소설 글을 모두 합친 것) 만들기: `build_lm_all.py`
