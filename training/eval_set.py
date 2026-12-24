@@ -265,14 +265,46 @@ def gt_files(work):
     fs = [os.path.join(work, f) for f in os.listdir(work) if f.lower().endswith('.txt') and not re.search('출처|넣는|메모|^_', nfc(f))]
     return sorted(fs, key=EA['natkey'])
 
+# ---- 작품별 채점 조정(2026-12-24) ----
+# 작품 폴더에 '_채점_조정.json'이 있으면 그대로 따른다(정답 원본은 고치지 않는다). 모두 있어도 되고 없어도 된다.
+#   "뺄 면 부터": 36           이름 끝 번호가 이 수 이상인 면은 채점하지 않는다(그 뒤 정답을 믿을 수 없을 때)
+#   "정답 고침": [["찾을 글", "바꿀 글"], ...]   정답에 빠지거나 틀린 자리. 찾을 글은 정답에 꼭 한 번 나와야 한다
+#   "둘째 전사": "_입력본.txt"   다른 사람이 같은 책을 옮긴 글. 두 전사가 똑같은 글자만 채점한다
+def adjust(work, gt):
+    p = [os.path.join(work, f) for f in os.listdir(work) if nfc(f) == '_채점_조정.json']
+    J = json.load(open(p[0], encoding='utf-8')) if p else {}
+    gt = nfc(gt)
+    for a, b in J.get('정답 고침', []):
+        a, b = nfc(a), nfc(b); assert gt.count(a) == 1, f'정답 고침: "{a}"가 {gt.count(a)}번 나옴'; gt = gt.replace(a, b)
+    J['_둘째'] = toks(open(os.path.join(work, J['둘째 전사']), encoding='utf-8-sig').read()) if J.get('둘째 전사') else None
+    return J, gt
+
+def agree(ref, second):
+    """두 전사가 같은 자리(ref 글자마다 참·거짓)와, 두 전사 사이에 글자가 더 있어 끼어든 글자를 따질 수 없는 틈"""
+    ok = [False] * len(ref); gap = set()
+    for t, a, b, x, y in Lv.opcodes(ref, second):
+        if t == 'equal': ok[a:b] = [True] * (b - a)
+        elif t == 'insert': gap.add(a)
+    return ok, gap
+
+def err_agree(hyp, ref, ok, gap):
+    """두 전사가 같은 자리만 센 오류 수. 끼어든 글자는 양옆이 모두 같은 자리일 때만 센다"""
+    d = 0; n = len(ref)
+    for t, a, b, x, y in Lv.opcodes(ref, hyp):
+        if t in ('replace', 'delete'): d += sum(ok[a:b])
+        elif t == 'insert' and a not in gap and (a == 0 or ok[a - 1]) and (a == n or ok[a]): d += y - x
+    return d
+
 def eval_work(n, group):
     work = find_work(n); CUR_AB[0] = SITE_AB.get(group, (0.3, 1.0))
     if not work: print(f'[{n}] 폴더를 못 찾음', flush=True); return None
     name = nfc(os.path.basename(work)); pilsa = group == '필사본'
-    GT = toks(EA['read_gt'](gt_files(work)))
+    ADJ, gt_ = adjust(work, EA['read_gt'](gt_files(work))); GT = toks(gt_); G2 = ADJ['_둘째']
     vocab = {}; Gi = np.array([vocab.setdefault(x, len(vocab)) for x in GT], np.int64)
     P = EA['pages'](work)
-    inner = P[1:-1] if len(P) > 4 else P
+    if ADJ.get('뺄 면 부터'):   # 정답을 믿을 수 있는 면만 남긴 뒤 고르게 뽑는다
+        P = P[1:]; P = [x for x in P if int((re.findall(r'\d+', os.path.splitext(x[0])[0]) or ['0'])[-1]) < ADJ['뺄 면 부터']]; inner = P
+    else: inner = P[1:-1] if len(P) > 4 else P
     pick = sorted({round(i * (len(inner) - 1) / max(1, EV_PAGES - 1)) for i in range(EV_PAGES)}) if len(inner) > EV_PAGES else range(len(inner))
     split = B['split_spread_paper'] if pilsa else B['split_spread']
     rows, t0 = [], time.time()
@@ -289,8 +321,13 @@ def eval_work(n, group):
             s, e, d = locate([vocab.get(x, -1) for x in A], Gi)
             ref = GT[s:e]; L = max(1, len(ref))
             row = {'면': pname + (' ' + side if side else ''), '정답 글자': len(ref)}
-            for k in KEYS: row[k] = Lv.distance(T[k], ref)
-            row['정답에 없음'] = row[EV_A] / L > 0.4; rows.append(row)
+            if G2:   # 두 전사가 똑같은 글자만
+                s2, e2, _ = locate([vocab.get(x, -1) for x in ref], np.array([vocab.setdefault(x, len(vocab)) for x in G2], np.int64))
+                okr, gap = agree(ref, G2[s2:e2]); row['정답 글자'] = L = max(1, sum(okr))
+                for k in KEYS: row[k] = err_agree(T[k], ref, okr, gap)
+            else:
+                for k in KEYS: row[k] = Lv.distance(T[k], ref)
+            row['정답에 없음'] = d / max(1, len(ref)) > 0.4; rows.append(row)
     ok = [r for r in rows if not r['정답에 없음']]
     n_ref = sum(r['정답 글자'] for r in ok)
     res = {'번호': n, '작품': name, '묶음': group, '읽은 면': len(rows), '채점 면': len(ok), '정답 글자': n_ref,
