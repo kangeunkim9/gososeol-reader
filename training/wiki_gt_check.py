@@ -5,7 +5,7 @@
 #   정답이 더 자연스러우면 0보다 작고, 정답이 깨져 있으면 커진다. 12면씩 뽑아 보니 인향전의 나쁜 8면은 모두 0.9 이상, 멀쩡한 면은 모두 0.7 아래였다.
 #   이어진 WG_WIN(10)행을 묶어 d가 WG_CUT(0.8) 이상이면 그 행들을 모두, 한 행만 d가 WG_LINE(2.0) 이상이고 판독과 15% 넘게 다르면 그 행만 의심으로 친다.
 #   읽는 모델이 이 행들로 학습한 것이면 정답을 외워 d가 작아지므로, 실제보다 적게 잡힐 수 있다.
-# 결과: '기록/위키_학습자료_점검.json'(작품별 셈, 의심 행 그림 이름), '기록/위키_학습자료_점검_의심.png'·'_정상.png'(무작위 행 그림. 글은 json의 '보기')
+# 결과: '기록/위키_학습자료_점검.json'(작품별 셈, 의심 행 그림 이름), '…_모든행.jsonl.gz'(행마다 정답·판독·점수), '기록/위키_학습자료_점검_의심.png'·'_정상.png'(무작위 행 그림. 글은 json의 '보기')
 import os, re, io, json, gzip, math, zipfile, random, unicodedata, collections, requests
 import numpy as np
 from PIL import Image
@@ -13,7 +13,7 @@ RAWG = globals().get('WG_RAW', 'https://raw.githubusercontent.com/kangeunkim9/go
 ROOT = globals().get('WG_ROOT', '/content/drive/MyDrive/고소설_판독기'); TAG = globals().get('WG_TAG', 'p15')
 WIN = globals().get('WG_WIN', 10); CUT = globals().get('WG_CUT', 0.8); LINE = globals().get('WG_LINE', 2.0)
 nfc = lambda s: unicodedata.normalize('NFC', s); nfd = lambda s: unicodedata.normalize('NFD', s)
-HG = re.compile(r'[ᄀ-ᅟꥠ-꥿]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*|[가-힣]'); tk = lambda s: HG.findall(nfc(s))
+HG = re.compile(r'[ᄀ-ᅟꥠ-꥿]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*|[가-힣]'); tk = lambda s: HG.findall(nfc(nfd(s).replace('ᅌ', 'ᄋ')))   # 옛이응 ㆁ은 학습 때처럼 ㅇ으로 맞춘다(산곤륜전·임진록·곽해룡전이 ㆁ로 적은 곳이 많아 멀쩡한 전사가 의심으로 잡혔음)
 
 if 'WG_READ' in globals(): read = WG_READ   # 시험용: 행 그림 → 판독 글
 else:
@@ -73,6 +73,8 @@ for name, L in (('의심', bad), ('정상', good)):
         x = 0
         for i in q: M.paste(i, (x, k * 1130)); x += i.width + 24
     os.makedirs(ROOT + '/기록', exist_ok=True); M.save(f'{ROOT}/기록/위키_학습자료_점검_{name}.png')
+with gzip.open(f'{ROOT}/기록/위키_학습자료_점검_모든행.jsonl.gz', 'wt', encoding='utf-8') as f:   # 기준을 바꿔 볼 때 다시 읽지 않아도 되게 모든 행을 남긴다
+    for r in (r for R in BK.values() for r in R): f.write(json.dumps({k: r[k] for k in ('book', 'img', 'text', '판독', 'd', 'e', '의심')}, ensure_ascii=False) + '\n')
 json.dump({'모델': TAG, '기준': {'묶음 행 수': WIN, '묶음 d': CUT, '한 행 d': LINE}, '작품': SUM, '의심 행': [r['img'] for r in bad], '보기': SH},
           open(f'{ROOT}/기록/위키_학습자료_점검.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'\n의심 {len(bad)}행 / 전체 {len(bad) + len(good)}행 ({100 * len(bad) / max(1, len(bad) + len(good)):.1f}%)\n저장 기록/위키_학습자료_점검.json', flush=True)
