@@ -441,6 +441,15 @@ KP.cacheLM = function(base, lines, chars, lamMax=0.25, half=1500){
   }
   return {lmp, N, lam, n};
 };
+// 언어 모델의 바탕 전사문은 원문 '당〃ᄒᆞᆫ'을 '당당ᄒᆞᆫ〃'으로 적어, 그대로 채점하면 그림에 보이는 〃를 지운다.
+// 그래서 〃는 고정 점수(KP.REP)만 주고, 그 뒤 글자를 채점할 때는 문맥의 〃를 앞 글자로(〃〃는 앞 두 글자로) 풀어서 본다.
+KP.REP = -0.4;   // 12월 25일 검증 작품으로 -0.8·-0.4·0을 견주어 고름(training/probes/rep_mark_probe.py)
+const SYLR='[\\u1100-\\u115f\\ua960-\\ua97f]+[\\u1160-\\u11a7\\ud7b0-\\ud7c6]+[\\u11a8-\\u11ff\\ud7cb-\\ud7fb]*', SYL1=new RegExp(SYLR+'$'), SYL2=new RegExp('(?:'+SYLR+'){1,2}$');
+function unrep(pre){
+  if (!pre.includes('〃')) return pre;
+  let o=''; for (const p of pre.match(/〃+|[^〃]+/g)){ if (p[0]==='〃'){ const m=o.match(p.length>1?SYL2:SYL1); if (m) o+=m[0]; } else o+=p; }
+  return o;
+}
 KP.beam = function(lp, T, C, chars, LM, alpha=0.3, beta=1.0, Bw=10){
   const thr=Math.log(1e-3), pad='^'.repeat(LM.N-1);
   let beams=new Map([['',[0.0,NEG]]]);
@@ -449,13 +458,13 @@ KP.beam = function(lp, T, C, chars, LM, alpha=0.3, beta=1.0, Bw=10){
     const nb=new Map(); const get=(k)=>{ let e=nb.get(k); if (!e){ e=[NEG,NEG]; nb.set(k,e); } return e; };
     for (const [pre,[pb,pn]] of beams){
       const tot=lse(pb,pn); let e=get(pre); e[0]=lse(e[0], tot+lp[o]); const last=pre.length?pre[pre.length-1]:null;
-      const ctx=(pad+pre).slice(-(LM.N-1));
+      const ctx=(pad+unrep(pre)).slice(-(LM.N-1)), sc=(ch)=> ch==='〃' ? KP.REP : alpha*Math.log(LM.lmp(ctx,ch))+beta;
       for (const i of cand){
         const ch=chars[i-1], lc=lp[o+i];
         if (ch===last){
           e=get(pre); e[1]=lse(e[1], pn+lc);
-          if (pb>NEG){ const f=get(pre+ch); f[1]=lse(f[1], pb+lc+alpha*Math.log(LM.lmp(ctx,ch))+beta); }
-        } else { const f=get(pre+ch); f[1]=lse(f[1], tot+lc+alpha*Math.log(LM.lmp(ctx,ch))+beta); }
+          if (pb>NEG){ const f=get(pre+ch); f[1]=lse(f[1], pb+lc+sc(ch)); }
+        } else { const f=get(pre+ch); f[1]=lse(f[1], tot+lc+sc(ch)); }
       }
     }
     beams=new Map([...nb.entries()].map(([k,v])=>[k,v,lse(v[0],v[1])]).sort((a,b)=>b[2]-a[2]).slice(0,Bw).map(([k,v])=>[k,v]));

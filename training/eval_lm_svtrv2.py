@@ -84,6 +84,18 @@ def greedy(lp):
         prev = k
     return unicodedata.normalize('NFC', ''.join(out))
 THR = math.log(1e-3); PAD = '^' * (N - 1)
+# 반복 부호 〃: 언어 모델의 바탕 전사문은 '당〃ᄒᆞᆫ'을 '당당ᄒᆞᆫ〃'으로 적어 그대로 채점하면 〃를 지운다.
+# engine.js와 같게 〃는 고정 점수(REP)만 주고, 문맥의 〃는 앞 글자로(〃〃는 앞 두 글자로) 풀어서 본다(언어 모델 1.1.1, 2026-12-25). REP=None이면 예전 방식
+import re as _re
+REP = -0.4; _SY = r'[\u1100-\u115f\ua960-\ua97f]+[\u1160-\u11a7\ud7b0-\ud7c6]+[\u11a8-\u11ff\ud7cb-\ud7fb]*'; _S12 = [_re.compile(_SY + '$'), _re.compile('(?:' + _SY + '){1,2}$')]
+def unrep(pre):
+    if REP is None or '〃' not in pre: return pre
+    o = ''
+    for p in _re.findall('〃+|[^〃]+', pre):
+        if p[0] == '〃': m = _S12[len(p) > 1].search(o); o += m.group(0) if m else ''
+        else: o += p
+    return o
+def lm_add(ctx, ch, alpha, beta): return REP if REP is not None and ch == '〃' else alpha * math.log(lmp(ctx, ch)) + beta
 def beam(lp, alpha=0.3, beta=1.0, Bw=10):
     beams = {'': [0.0, NEG]}
     for t in range(lp.shape[0]):
@@ -94,15 +106,15 @@ def beam(lp, alpha=0.3, beta=1.0, Bw=10):
             return e
         for pre, (pb, pn) in beams.items():
             tot = lse(pb, pn); e = get(pre); e[0] = lse(e[0], tot + float(row[0])); last = pre[-1] if pre else None
-            ctx = (PAD + pre)[-(N - 1):]
+            ctx = (PAD + unrep(pre))[-(N - 1):]
             for i in cand:
                 ch = CH[i - 1]; lc = float(row[i])
                 if ch == last:
                     e = get(pre); e[1] = lse(e[1], pn + lc)
                     if pb > NEG:
-                        f = get(pre + ch); f[1] = lse(f[1], pb + lc + alpha * math.log(lmp(ctx, ch)) + beta)
+                        f = get(pre + ch); f[1] = lse(f[1], pb + lc + lm_add(ctx, ch, alpha, beta))
                 else:
-                    f = get(pre + ch); f[1] = lse(f[1], tot + lc + alpha * math.log(lmp(ctx, ch)) + beta)
+                    f = get(pre + ch); f[1] = lse(f[1], tot + lc + lm_add(ctx, ch, alpha, beta))
         beams = dict(sorted(nb.items(), key=lambda kv: -lse(*kv[1]))[:Bw])
     return unicodedata.normalize('NFC', max(beams.items(), key=lambda kv: lse(*kv[1]))[0])
 

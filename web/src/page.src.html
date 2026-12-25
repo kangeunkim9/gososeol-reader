@@ -582,6 +582,7 @@ const CFG = {
   // 경판 16종 4.77→3.85%, 완판 3종 3.72→3.63%(경판 빈도표), 필사본 6종 6.55→5.76%(필사본 빈도표 lm7p, 0.2·0.6) (보정 없음→이 값)
   // 12월 8일 p7 다시 잼: 필사본 6종 4.53→4.05%(격자 뺀 lm7p, 6종 모두 옛 lm7p 4.14%보다 나음), 경판 16종 3.73→3.20%, 완판 4종 3.62→3.59%(채점용 lm7_eval)
   // 12월 23일: 판본별로 나누지 않고 고소설 글을 모두 합친 언어 모델 1.1.0 하나로 바꿈(build_lm_all.py, 검증 작품 뺌). 세기도 셋 다 0.2·0.6. 경판 3.10→2.86%, 완판 3.09→2.78%, 필사본 4.59→4.22%(판독 모델 1.2.0과 함께)
+  // 12월 25일: 보정이 〃를 지우지 않게 함(언어 모델 1.1.1, engine.js의 KP.REP)
   lmAB: {bang: [0.2, 0.6], wan: [0.2, 0.6], pilsa: [0.2, 0.6]},
   lm: 'lm7.gz.wasm', lmPilsa: '', spacer: 'spacer.wasm', spacerVocab: 'spacer_vocab.json', pdfjs: 'vendor/pdfjs-3.11.174/',
   github: false, minConf: 0.85, lineConf: 0.97, inbox: '', issues: 'https://github.com/kangeunkim9/gososeol-reader/issues/new'

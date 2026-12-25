@@ -14,7 +14,7 @@
 # ByT5로 후보 고르기(12월 6일): EV_T5='/content/drive/MyDrive/고소설_판독기/1_모델/byt5_oldkor/model'이면
 #   언어 모델 빔 탐색의 후보 10개를 옛한글을 익힌 ByT5에 보여 주고, 후보끼리 다른 부분을 가린 채 그 자리에 무엇이 오기 쉬운지
 #   (ByT5가 배운 '가린 곳 맞히기' 그대로)를 점수로 받아 빔 점수에 더한다(세기 EV_T5G). 앞 행 판독을 앞 문맥으로 함께 준다.
-#   이때 보정 세기는 사이트와 같이 묶음마다 다르게(경판 0.3·1.0, 완판 0.1·0.3, 필사본 0.2·0.6) 쓴다.
+#   이때 보정 세기는 사이트와 같게(SITE_AB) 쓴다.
 import os, re, json, time, glob, collections, unicodedata, requests
 import numpy as np
 RAWG = 'https://raw.githubusercontent.com/kangeunkim9/gososeol-reader/main/'
@@ -29,7 +29,7 @@ EV_T5 = globals().get('EV_T5', ''); EV_T5G = globals().get('EV_T5G', [0.3, 0.6, 
 # EV_T5D: 가린 자리에 들어갈 글의 바이트마다 더하는 덤(짧은 후보만 고르는 치우침을 막으려고). [0]이면 덤 없음
 EV_T5D = globals().get('EV_T5D', [0]); T5K = [(g, d) for g in EV_T5G for d in EV_T5D]
 t5key = lambda g, d: f'{EV_A}+LM+T5_{g}' + (f'_d{d}' if d else '')
-SITE_AB = {'경판': (0.3, 1.0), '완판': (0.1, 0.3), '필사본': (0.2, 0.6)}; CUR_AB = [(0.3, 1.0)]
+SITE_AB = {'경판': (0.2, 0.6), '완판': (0.2, 0.6), '필사본': (0.2, 0.6)}; CUR_AB = [(0.2, 0.6)]   # 사이트 CFG.lmAB와 같게(2026-12-25부터 +LM도 이 세기로 잰다. 그전에는 0.3·1.0)
 KEYS = [EV_A, EV_B] + ([EV_A + '+LM', EV_B + '+LM'] if EV_LM else []) + [f'{EV_B}+a{a}b{b}' for a, b in EV_AB]
 if EV_T5:
     EV_B = EV_A; EV_LM = True
@@ -69,6 +69,20 @@ if EV_LMFILE and os.path.exists(EV_LMFILE):
 else:
     print('채점용 언어 모델: 사이트 것(lm7.gz.wasm)', flush=True)
 B, torch, DEV, Lv, toks = EA['B'], EA['torch'], EA['DEV'], EA['Lv'], EA['toks']
+# ---- 반복 부호 〃 채점(2026-12-25) ----
+# 전사문은 원문 '당〃ᄒᆞᆫ'을 '당당ᄒᆞᆫ〃'으로 적는다. 판독과 정답 모두 〃를 앞 글자로(〃〃는 앞 두 글자로) 풀어서 견준다.
+# 정답이 이미 글자를 풀어 쓴 것(바로 앞 6글자 안에 XX나 XYXY)이면 그 〃는 뺀다. 그전에는 〃를 빼고 세어 〃를 지운 것이 점수에 드러나지 않았다(그전 점수와 바로 견주지 않는다).
+HGM = re.compile(r'[ᄀ-ᅟꥠ-꥿]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*|[가-힣]|[〃々ゝ〱]'); MK = '〃々ゝ〱'
+def toks_ex(s, gt=False):
+    T, o, i = HGM.findall(nfc(s)), [], 0
+    while i < len(T):
+        if T[i] not in MK: o.append(T[i]); i += 1; continue
+        k = 1
+        while i + k < len(T) and T[i + k] in MK: k += 1
+        t = o[-7:]; dup = gt and (any(t[j] == t[j - 1] for j in range(1, len(t))) or any(t[j] == t[j - 2] and t[j - 1] == t[j - 3] for j in range(3, len(t))))
+        if not dup: o += o[-k:]
+        i += k
+    return o
 if EV_T5:
     # 빔 탐색 후보 여러 개(사이트 빔과 같은 계산, 마지막에 하나가 아니라 위에서부터 Bw개)
     exec('''
@@ -82,15 +96,15 @@ def nbest(lp, alpha=0.3, beta=1.0, Bw=10):
             return e
         for pre, (pb, pn) in beams.items():
             tot = lse(pb, pn); e = get(pre); e[0] = lse(e[0], tot + float(row[0])); last = pre[-1] if pre else None
-            ctx = (PAD + pre)[-(N - 1):]
+            ctx = (PAD + unrep(pre))[-(N - 1):]
             for i in cand:
                 ch = CH[i - 1]; lc = float(row[i])
                 if ch == last:
                     e = get(pre); e[1] = lse(e[1], pn + lc)
                     if pb > NEG:
-                        f = get(pre + ch); f[1] = lse(f[1], pb + lc + alpha * math.log(lmp(ctx, ch)) + beta)
+                        f = get(pre + ch); f[1] = lse(f[1], pb + lc + lm_add(ctx, ch, alpha, beta))
                 else:
-                    f = get(pre + ch); f[1] = lse(f[1], tot + lc + alpha * math.log(lmp(ctx, ch)) + beta)
+                    f = get(pre + ch); f[1] = lse(f[1], tot + lc + lm_add(ctx, ch, alpha, beta))
         beams = dict(sorted(nb.items(), key=lambda kv: -lse(*kv[1]))[:Bw])
     out = {}
     for pre, sc in sorted(beams.items(), key=lambda kv: -lse(*kv[1])):
@@ -236,8 +250,8 @@ def face_texts(im, crops=None):
         out[EV_A + '+LM'] = base
         for g, d in T5K: out[t5key(g, d)] = picks[(g, d)]
         return out
-    if EV_LM:   # 사이트 기본 보정(0.3, 1.0)과 같은 빔 탐색
-        out[EV_A + '+LM'] = [EA['beam'](ra[k][2]) for k in keep]; out[EV_B + '+LM'] = [EB['beam'](x[2]) for x in rb]
+    if EV_LM:   # 사이트와 같은 세기의 빔 탐색
+        al, be = CUR_AB[0]; out[EV_A + '+LM'] = [EA['beam'](ra[k][2], al, be) for k in keep]; out[EV_B + '+LM'] = [EB['beam'](x[2], al, be) for x in rb]
     for al, be in EV_AB: out[f'{EV_B}+a{al}b{be}'] = [EB['beam'](x[2], al, be) for x in rb]
     return out
 
@@ -276,7 +290,7 @@ def adjust(work, gt):
     gt = nfc(gt)
     for a, b in J.get('정답 고침', []):
         a, b = nfc(a), nfc(b); assert gt.count(a) == 1, f'정답 고침: "{a}"가 {gt.count(a)}번 나옴'; gt = gt.replace(a, b)
-    J['_둘째'] = toks(open(os.path.join(work, J['둘째 전사']), encoding='utf-8-sig').read()) if J.get('둘째 전사') else None
+    J['_둘째'] = toks_ex(open(os.path.join(work, J['둘째 전사']), encoding='utf-8-sig').read(), True) if J.get('둘째 전사') else None
     return J, gt
 
 def agree(ref, second):
@@ -296,10 +310,10 @@ def err_agree(hyp, ref, ok, gap):
     return d
 
 def eval_work(n, group):
-    work = find_work(n); CUR_AB[0] = SITE_AB.get(group, (0.3, 1.0))
+    work = find_work(n); CUR_AB[0] = SITE_AB.get(group, (0.2, 0.6))
     if not work: print(f'[{n}] 폴더를 못 찾음', flush=True); return None
     name = nfc(os.path.basename(work)); pilsa = group == '필사본'
-    ADJ, gt_ = adjust(work, EA['read_gt'](gt_files(work))); GT = toks(gt_); G2 = ADJ['_둘째']
+    ADJ, gt_ = adjust(work, EA['read_gt'](gt_files(work))); GT = toks_ex(gt_, True); G2 = ADJ['_둘째']
     vocab = {}; Gi = np.array([vocab.setdefault(x, len(vocab)) for x in GT], np.int64)
     P = EA['pages'](work)
     if ADJ.get('뺄 면 부터'):   # 정답을 믿을 수 있는 면만 남긴 뒤 고르게 뽑는다
@@ -316,7 +330,7 @@ def eval_work(n, group):
         for im, side, crops in faces:
             r = face_texts(im, crops)
             if not r: continue
-            T = {k: [x for s in v for x in toks(s)] for k, v in r.items()}; A = T[EV_A]
+            T = {k: toks_ex('\n'.join(v)) for k, v in r.items()}; A = T[EV_A]
             if len(A) < 20: continue
             s, e, d = locate([vocab.get(x, -1) for x in A], Gi)
             ref = GT[s:e]; L = max(1, len(ref))
