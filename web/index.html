@@ -1918,10 +1918,10 @@ function renderCtx(P){
   const url=(pg,w)=>c.thumb.replace(/page\d+-\d+px/g,`page${pg}-${w}px`);
   for (const [pg,lab] of [[c.page-1,'앞 면'],[c.page+1,'뒤 면']]){   // 그림 없이 글씨 링크로만, 앞 면을 왼쪽에(저장소 주인이 정함, 2026-12-25)
     if (pg<1 || (c.n && pg>c.n)){ const d=document.createElement('span'); d.className='none'; d.textContent=`${lab}이 없어요.`; box.appendChild(d); continue; }
-    const a=document.createElement('a'); a.href=url(pg,1920); a.target='_blank'; a.rel='noopener'; a.title='새 창에 크게 엽니다'; a.textContent=`${c.name} ${pg}쪽 (${lab})`; box.appendChild(a);
+    const a=document.createElement('a'); a.href=url(pg,1920); a.target='_blank'; a.rel='noopener'; a.title='새 창에 크게 엽니다'; a.textContent=`${workName(c.title,pg,c.name)} ${pg}쪽 (${lab})`; box.appendChild(a);
   }
   const bk=document.createElement('button'); bk.type='button'; bk.className='book'; bk.textContent='이 작품 통째로 받아 이어서 고치기';
-  bk.title='이 책의 PDF를 받아 한 면씩 읽기로 엽니다'; bk.onclick=()=>openCommonsBook(c.title, c.name); box.appendChild(bk);
+  bk.title='이 책의 PDF를 받아 한 면씩 읽기로 엽니다'; bk.onclick=()=>openCommonsBook(c.title, workName(c.title,1,c.name)); box.appendChild(bk);
   box.hidden=false;
 }
 // 내가 고친 면: '고칠 면 하나 받기'로 받아 고친(또는 보낸) 면을 이 브라우저에 적어 두고 다시 연다
@@ -2101,7 +2101,7 @@ function renderCurrent(partial){
   const P=state.pages[state.cur]; const facs=$('facs'), body=$('textBody');
   if (!P){ facs.innerHTML='<div class="none">아직 판독한 면이 없습니다.</div>'; body.innerHTML=''; $('spBody').innerHTML=''; $('spPanel').hidden=true; return; }
   const label = state.name ? `${state.name} · ${plab(P)}` : plab(P);
-  $('facsTitle').textContent='판본 · '+plab(P); $('textTitle').textContent='판독문 · '+plab(P);
+  const pn=partOf(state.commons,P.no); $('facsTitle').textContent='판본 · '+plab(P)+(pn?' · '+pn:''); $('textTitle').textContent='판독문 · '+plab(P);
   const hideBox = !state.showBox || (P.status==='nomatch' && !P.reveal);
   $('boxHint').textContent = !state.showBox ? '행 구분선을 숨겼습니다' : P.cols.length ? `행 ${P.cols.length}개 · 틀을 누르면 그 행으로 가요` : '나눈 행이 없습니다';
   const skN=(P.skew||[]).filter(Boolean).length;
@@ -3740,6 +3740,11 @@ const PILSA=[
 // [사이트 안 경로, 이름, 판본, 쪽 수, 내려받을 때 파일 이름]
 const LOCAL_BOOKS=[
   ['books/hong_gyewol_103.pdf', '홍계월전(103장본)', 'pilsa', 106, '홍계월전_103장본.pdf']];
+// 한 책에 다른 작품이 함께 묶인 것. 원문의 제목 면에서 확인한 것만 적는다: [시작 쪽, 그 쪽부터의 이름]
+// 제호연록(3~90쪽) 뒤에 '뉴시삼ᄃᆡ록 권지사'(91쪽)와 '유시삼ᄃᆡ록 …편'(129쪽)이 이어진다(2026-12-25 원문 확인)
+const PARTS={'File:CNTS-00047969849 뎨호연녹.pdf':[[91,'유씨삼대록 권4(제호연록과 합본)'],[129,'유씨삼대록(제호연록과 합본)']]};
+const partOf=(title,page)=>((PARTS[title]||[]).filter(e=>page>=e[0]).pop()||[])[1]||'';
+const workName=(title,page,name)=>partOf(title,page)||(PARTS[title] ? (PILSA.find(e=>e[0]===title)||[])[1] : '')||name;
 // 받은 면의 판본에 맞춰 판본 선택을 바꾼다(필사본이면 필사본 행 찾기·언어 모델을 쓰도록)
 function setKind(k){ state.kind=k; const r=document.querySelector(`input[name=kind][value="${k}"]`); if (r) r.checked=true; }
 // 학습에 쓴 책(KOHICO 경판 17책·홍길동전·심청전(1920), AI허브 춘향전과 같은 판본으로 보이는 열녀춘향수절가)은 뺐다. 검증 작품은 넣어 둔다.
@@ -3777,7 +3782,7 @@ async function openCommons(title,name,want,mine){
       const fresh=ok.filter(no=>!(COUNTS||{})[ckey(title,no)]); if (fresh.length) ok.splice(0,ok.length,...fresh);   // 이미 고쳐 보낸 면(학습에 들어감)은 되도록 피한다
       if (ok.length) want=ok[Math.floor(Math.random()*ok.length)];
     }
-    const {blob,page,descr,thumb,n:npg,pdf}=await commonsPage(title,want);
+    const {blob,page,descr,thumb,n:npg,pdf}=await commonsPage(title,want); name=workName(title,page,name);
     const f=new File([blob],`${name} ${page}쪽.jpg`,{type:'image/jpeg'}); f.srcPage=page; f.srcName=name;
     const isP=PILSA.some(e=>e[0]===title), ex=EXAMPLES.find(e=>e[0]===title), pb=ex ? ex[2] : (title===GH_TITLE ? 'k' : '');
     setKind(isP ? 'pilsa' : pb==='w' ? 'wan' : 'bang');   // 판본을 모르는 책은 경판본 설정으로 읽는다
@@ -3867,7 +3872,7 @@ function fillBookPick(){
   for (const g of want){
     const xs=all.filter(e=>e[2]===g).sort((a,b)=>a[1].localeCompare(b[1],'ko',{numeric:true})); if (!xs.length) continue;
     const box = want.length>1 ? Object.assign(document.createElement('optgroup'),{label:grp[g]}) : sel;
-    for (const [t,n] of xs){ const o=document.createElement('option'); o.value=t; o.textContent=n; box.appendChild(o); }
+    for (const [t,n] of xs){ const o=document.createElement('option'); o.value=t; o.textContent=n+(PARTS[t]?' + '+[...new Set(PARTS[t].map(e=>e[1].replace(/ 권\d+|\(.*\)/g,'')))].join(', '):''); box.appendChild(o); }
     if (box!==sel) sel.appendChild(box);
   }
   sel.value = all.some(e=>e[0]===keep) && [...sel.options].some(o=>o.value===keep) ? keep : '';
