@@ -3283,10 +3283,12 @@ function renderTrain(){
     // 책을 한 면씩 넘기며 고칠 때는 '이 면 다 고쳤어요, 다음 면으로'가 보내기까지 하므로 보내기 단추는 한 면만 받았을 때만 보인다
     const step=!!state.step;
     $('sendTrain').hidden = step; bar.classList.toggle('stick', !step);
-    $('sendTrain').textContent = d ? '고친 내용으로 다시 보내기' : '검수 끝, 학습용으로 보내기';
+    $('sendTrain').disabled = !!P._sending;
+    $('sendTrain').textContent = P._sending ? '보내는 중…' : d ? '고친 내용으로 다시 보내기' : '검수 끝, 학습용으로 보내기';
     const sentAt = d ? `<span class="done">✓ 학습용으로 보냈습니다</span>${new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}, 고친 행 ${d.lines.filter(lchg).length}개. ` : '';
     $('trainHint').innerHTML = d ? sentAt + (step ? '더 고쳤다면 다음 면으로 넘어갈 때 다시 보내요.' : '더 고쳤다면 다시 보내 주세요.')
       : step ? '' : `모든 행을 확인한 뒤 보내 주세요. <b>고치지 않은 행도 맞는 것으로 학습</b>합니다. 읽을 수 없는 글자는 □, 반복 부호는 〃로 적어 주세요.${n?` 지금 고친 행 ${n}개.`:''}`;
+    if (P._sending && !step) $('trainHint').innerHTML = P._sending==='kept' ? '<span class="done">보내는 중이에요. 기다리지 않아도 돼요</span>다른 면을 열거나 이 창을 닫아도 괜찮아요. 다 못 보낸 것은 다음에 고소설 OCR을 열 때 마저 보내요.' : '보낼 준비를 하고 있어요…';
     if (P._sendErr && !step) $('trainHint').innerHTML = `<span class="bad">${esc(P._sendErr)}</span>`;   // 단추가 아래에 있어 위쪽 알림이 안 보일 수 있으니 여기에도 적는다
     $('trainHint').hidden = !$('trainHint').innerHTML;   // 한 면씩 넘길 때는 안내 줄을 없앤다(□·〃는 '치는 법'에 있음)
     if (step && [...bar.children].every(c=>c.hidden || !c.textContent.trim() && !c.matches('input'))) bar.hidden=true;   // 보일 것이 없으면 띠째 숨긴다
@@ -3300,24 +3302,50 @@ function trainLines(P){ return P.lines.map(l=>{ const o=l.added?{orig:'',text:l.
 function trainSpace(P){ if (!P.spDone) return {}; return {spaced:spacedOf(P), spacedAuto:P.spAuto||'', spEdits:spFixCount(P), spChecked:P.spChecked!==false}; }
 try { $('trainBy').value = localStorage.getItem('trainBy')||''; } catch(e){}
 $('trainBy').addEventListener('change',()=>{ try { localStorage.setItem('trainBy',$('trainBy').value.trim()); } catch(e){} });
+// 보내기는 6초쯤 걸린다(사진 올리기 + 드라이브에 파일 두 개 만들기). 기다리지 않게 먼저 이 브라우저의 보낼 상자에 넣고 뒤에서 보낸다(2026-12-25).
+// 다 보내기 전에 창을 닫으면 상자에 남아 있다가 다음에 고소설 OCR을 열 때 마저 보낸다. 같은 면은 마지막에 보낸 것 하나만 남는다
+const OUTBOX={ db:null,
+  open(){ return this.db || (this.db=new Promise((res,rej)=>{ const r=indexedDB.open('bangakbon-outbox',1); r.onupgradeneeded=()=>r.result.createObjectStore('out'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); },
+  async tx(mode,f){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction('out',mode), q=f(t.objectStore('out')); t.oncomplete=()=>res(q.result); t.onerror=t.onabort=()=>rej(t.error); }); },
+  put(k,v){ return this.tx('readwrite',s=>s.put(v,k)); }, get(k){ return this.tx('readonly',s=>s.get(k)); }, keys(){ return this.tx('readonly',s=>s.getAllKeys()); },
+  async done(k,at){ try { const v=await this.get(k); if (v && v.at===at) await this.tx('readwrite',s=>s.delete(k)); } catch(e){} } };
+// 다른 창이 같은 면을 보내는 중이면 겹쳐 보내지 않는다(창이 닫히면 잠금은 저절로 풀린다)
+function outLock(k,opt,f){ return navigator.locks ? navigator.locks.request('gososeol-out-'+k,opt,f) : f(true); }
+const OUT_NEVER=['too_large','bad_request','not_jpeg'];   // 다시 보내도 받지 않는 것
+async function postInbox(body){ const r=await fetch(CFG.inbox,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); const j=await r.json(); if (!j.ok) throw {code:j.error}; }
+let SENDING=0;   // 상자에 넣지 못한 채 보내는 중인 면 수(이때만 창을 닫기 전에 묻는다)
+addEventListener('beforeunload',e=>{ if (SENDING>0){ e.preventDefault(); e.returnValue=''; } });
 async function sendInbox(P){
-  const btn=$('sendTrain'); btn.disabled=true; P._sendErr=''; setMsg(`${plab(P)}을 학습용으로 보내는 중…`);
+  if (P._sending) return;
+  const key=pageKey(P), here=()=>state.pages[state.cur]===P; let kept=false;
+  P._sending='go'; P._sendErr=''; SENDING++; renderTrain();
   try {
     const doc={src:state.name, commons:state.commons||'', page:P.no, side:P.side||'', W:P.W, H:P.H, t:P.t, bt:P.bt, cols:P.cols.map(c=>({a:c[0],c:c[1]})),
       lines:trainLines(P), ...trainSpace(P), note:(P.note||'').slice(0,2000), model:runLabel(), kind:state.runKind||state.kind, lm:!!state.useLM, by:$('trainBy').value.trim().slice(0,40), at:new Date().toISOString(), from:location.host};
     const body=JSON.stringify(Object.assign({image: await b64(P.full)}, doc));
-    const r=await fetch(CFG.inbox,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body});
-    const j=await r.json();
-    if (!j.ok) throw {code:j.error};
-    SENT.set(pageKey(P), doc); renderPages(); loadCounts(); logMine(P, true);
-    gc('학습용보내기'); setMsg(`${plab(P)}을 학습용으로 보냈습니다. 고친 행 ${doc.lines.filter(l=>l.removed||l.added||l.text!==l.orig).length}개. 고맙습니다.`);
+    try { await OUTBOX.put(key,{at:doc.at, body}); kept=true; SENDING--; P._sending='kept'; renderTrain(); logMine(P, true); } catch(e){}
+    try { await outLock(key,{},()=>postInbox(body)); }
+    catch(e){ if (kept && OUT_NEVER.includes(e&&e.code)) await OUTBOX.done(key,doc.at); throw e; }
+    if (kept) await OUTBOX.done(key,doc.at);
+    SENT.set(key, doc); renderPages(); loadCounts(); if (!kept) logMine(P, true);
+    gc('학습용보내기'); if (here() && !state.running) setMsg(`${plab(P)}을 학습용으로 보냈습니다. 고친 행 ${doc.lines.filter(l=>l.removed||l.added||l.text!==l.orig).length}개. 고맙습니다.`);
   } catch(e){
     const c=e&&e.code;
-    if (c==='daily_limit') setMsg(P._sendErr='오늘 받을 수 있는 분량이 찼습니다. 내일 다시 보내 주세요.', true);
-    else if (c==='too_large') setMsg(P._sendErr='면 사진이 너무 큽니다. 더 작은 사진으로 다시 올려 주세요.', true);
-    else setMsg(P._sendErr='보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. ('+(c||e)+')', true);
-  } finally { btn.disabled=false; renderTrain(); }
+    if (c==='daily_limit') P._sendErr='오늘 받을 수 있는 분량이 찼습니다. 내일 다시 보내 주세요.';
+    else if (c==='too_large') P._sendErr='면 사진이 너무 큽니다. 더 작은 사진으로 다시 올려 주세요.';
+    else P._sendErr='보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'+(kept && !OUT_NEVER.includes(c)?' 그냥 두어도 다음에 고소설 OCR을 열 때 다시 보내요.':'')+' ('+(c||e)+')';
+    setMsg(here() ? P._sendErr : plab(P)+': '+P._sendErr, true);
+  } finally { if (!kept) SENDING--; P._sending=''; renderTrain(); }
 }
+// 지난번에 다 못 보낸 면을 마저 보낸다
+async function flushOutbox(){
+  if (!CFG.inbox || !window.indexedDB) return; let n=0;
+  try { for (const k of await OUTBOX.keys()) await outLock(k,{ifAvailable:true},async lock=>{ if (!lock) return; const v=await OUTBOX.get(k); if (!v) return;
+      try { await postInbox(v.body); await OUTBOX.done(k,v.at); n++; } catch(e){ if (OUT_NEVER.includes(e&&e.code)) await OUTBOX.done(k,v.at); } });
+  } catch(e){}
+  if (n){ loadCounts(); if (!state.running && !$('msg').classList.contains('busy')) setMsg(`지난번에 다 못 보낸 ${n}면을 마저 보냈어요.`); }
+}
+setTimeout(flushOutbox, 4000);
 function reportIssue(){
   const t=$('reportText').value.trim(); if (!t){ $('reportText').focus(); return; }
   const P=state.pages[state.cur];

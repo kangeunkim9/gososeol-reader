@@ -53,7 +53,7 @@ cd web/tests && node smoke.js        # 예시 면을 판독해 보는 시험(통
 
 ## 반드시 지킬 것
 - `web/index.html`, `web/contributors.html`은 직접 고치지 않는다. `web/src`를 고친 뒤 `cd web/src && python3 build.py`로 만든다.
-- 고친 뒤에는 브라우저에서 예시 면으로 판독이 되는지 확인한다(`web/tests/smoke.js`. 필사본은 `pilsatest.js`, 옛한글 자판은 `imetest.js`, 문제 알리기 사진은 `reporttest.js`, 커서 글자 표시는 `curtest.js`). 필사본·여러 쪽 PDF에 영향이 있는 변경이면 그것도 확인한다.
+- 고친 뒤에는 브라우저에서 예시 면으로 판독이 되는지 확인한다(`web/tests/smoke.js`. 필사본은 `pilsatest.js`, 옛한글 자판은 `imetest.js`, 문제 알리기 사진은 `reporttest.js`, 커서 글자 표시는 `curtest.js`, 학습용으로 보내기는 `sendtest.js`). 필사본·여러 쪽 PDF에 영향이 있는 변경이면 그것도 확인한다.
 - 글꼴·ONNX Runtime·PDF.js는 외부 CDN(구글 글꼴·jsDelivr·cdnjs)에서 부르지 않고 `web/vendor/`에 둔 것을 쓴다(중국처럼 그 주소가 막힌 곳에서도 열리게. 2026-12-23). 새 라이브러리도 여기에 넣는다.
 - **사이트에 새 파일을 추가하면 `.github/workflows/pages.yml`의 복사 목록에도 넣는다.** 목록에 없으면 배포된 사이트에서 404가 난다.
 - 저장소 주인이 협업자로 등록한 사람은 main에 바로 올려도 된다(저장소 주인 허락). 올리기 전에 위 확인을 꼭 한다.
