@@ -9,7 +9,7 @@ PAGES = {
     'hanja.html': ('hanja.html', '한자 자동 병기 · 옛한글 고소설 OCR', '옛한글 고소설 전사문에서 지명·관직명·사자성어·고사를 찾아 한자를 함께 적어 주는 도구입니다.'),
     'contributors.html': ('contributors.html', '함께 고친 사람들 · 옛한글 고소설 OCR', '옛한글 고소설 OCR의 판독문을 고쳐 보내 학습을 도와준 사람들입니다.'),
 }
-VERIFY = {'google-site-verification': '', 'naver-site-verification': ''}   # 구글 서치 콘솔·네이버 서치어드바이저의 소유 확인 코드
+VERIFY = {'google-site-verification': 'zDImbhXK7KVxi7tYM3trXImr4yjvW9yPxEYGqdmZqtE', 'naver-site-verification': ''}   # 구글 서치 콘솔·네이버 서치어드바이저의 소유 확인 코드
 def seo(name):
     path, title, desc = PAGES[name]; url = SITE + path
     s = (f'<meta name="description" content="{desc}"><link rel="canonical" href="{url}">'
