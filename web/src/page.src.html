@@ -151,7 +151,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .facs svg .c0{stroke:var(--box)} .facs svg .c1{stroke:var(--box2)}
 .facs svg :is(rect,polygon).on{fill:var(--accent-soft);stroke-width:3}
 .facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:none;stroke:none} .facs svg .curch line{stroke:var(--curch);vector-effect:non-scaling-stroke;stroke-linecap:round}
-.facs svg .curch .ln{stroke-width:2;animation:blink 1.06s steps(1) infinite} .facs svg .curch .dot{stroke-width:6} .facs svg .curch .bar{stroke-width:3}
+.facs svg .curch .halo{stroke:#fff;opacity:.9}   /* 획과 행 구분선에 묻히지 않게 흰 테두리를 두른다(2026-12-25) */
+.facs svg .curch .ln{stroke-width:4;animation:curpulse 1.2s ease-in-out infinite} .facs svg .curch .ln.halo{stroke-width:7;animation:none}
+.facs svg .curch .dot{stroke-width:9} .facs svg .curch .dot.halo{stroke-width:13} .facs svg .curch .bar{stroke-width:4} .facs svg .curch .bar.halo{stroke-width:7}
 .facs svg text{font:600 26px var(--f-mono);fill:var(--box);paint-order:stroke;stroke:var(--surface);stroke-width:6px;text-anchor:middle;pointer-events:none}
 .facs .none{padding:40px 16px;text-align:center;color:var(--muted)}
 /* 돋보기: 원문 사진의 한 자리를 크게(2~6배) */
@@ -224,6 +226,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .vert .tx .caret::after{left:50%;top:-1px;width:1.2em;height:0;transform:translateX(-50%);border-left:0;border-top:2px solid var(--accent)}
 .tx .caret.comp::after{animation:none}
 @keyframes blink{50%{opacity:0}}
+@keyframes curpulse{50%{opacity:.45}}   /* 원문 사진의 커서: 완전히 꺼지지 않게 */
 @media (prefers-reduced-motion:reduce){.tx .caret::after,.facs svg .curch .ln{animation:none}}
 .linetools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;padding:10px 14px 14px;border-top:1px dashed var(--line)}
 .linetools .note{flex:1 1 280px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
@@ -1689,9 +1692,10 @@ function drawCur(){
   let xl=a, xr=b; if (sk){ const m=sk[0]+(sk[1]-sk[0])*(t+d)/2; xl=m-sk[2]; xr=m+sk[2]; }
   if (sd && at.xv){ const xm=xl+(xr-xl)*at.xv; if (sd===1) xl=xm; else xr=xm; }
   if (!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','curch'); }
+  const two=s=>`<line ${s.replace('class="','class="halo ')}/><line ${s}/>`;   // 흰 테두리를 먼저 깔고 그 위에 그린다
   const xg=xr+(b-a)*0.12, yt=y0+t*H, yb=y0+d*H, yl=end?yb:yt;
-  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/><line class="ln" x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"/>`+
-    (j>i+1 ? `<line class="bar" x1="${xg}" x2="${xg}" y1="${yt}" y2="${yb}"/>` : end ? '' : `<line class="dot" x1="${xg}" x2="${xg}" y1="${(yt+yb)/2}" y2="${(yt+yb)/2}"/>`);   // 원문을 가리지 않게: 글자 사이에 깜빡이는 줄, 행 오른쪽 가장자리에 점(여러 글자를 골랐으면 세로줄)
+  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/>`+two(`class="ln" x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"`)+
+    (j>i+1 ? two(`class="bar" x1="${xg}" x2="${xg}" y1="${yt}" y2="${yb}"`) : end ? '' : two(`class="dot" x1="${xg}" x2="${xg}" y1="${(yt+yb)/2}" y2="${(yt+yb)/2}"`));   // 원문을 가리지 않게: 글자 사이에 깜빡이는 줄, 행 오른쪽 가장자리에 점(여러 글자를 골랐으면 세로줄)
   g.dataset.at=(k+1)+'/'+(i+1); svg.appendChild(g);
   const f=$('facs'), key=k+'/'+i; if (ZOOM>1 && drawCur.last!==key){ const r=g.getBoundingClientRect(), v=f.getBoundingClientRect();   // 키운 사진에서는 글자가 보이게 옮긴다
     if (r.top<v.top+20 || r.bottom>v.bottom-20) f.scrollTop+=r.top-v.top-f.clientHeight/2; if (r.left<v.left || r.right>v.right) f.scrollLeft+=r.left-v.left-f.clientWidth/2; }
