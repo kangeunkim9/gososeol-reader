@@ -40,7 +40,8 @@ WORKS = {
     '경판': [5, 6, 7, 9, 11, 13, 32, 39, 44, 30, 33, 37, 40, 18, 8],
     # 43 쌍주기연은 2026-12-15에 뺐다: 원문(국중 CNTS-00047982698)은 16장본으로 KOHICO 학습 자료(w07)와 같은 사진이고,
     # 검증 정답은 33장본(고소설판각본전집4) 전사라 원문과 판이 다르다.
-    '완판': [15, 35, 36, 25, 12, 24, 204],   # 12 용문전(38장)은 간행지가 완산(전주)이라 2026-12-25에 경판에서 옮김. 그전 점수(경판 16종·완판 4종)와 바로 견주지 않는다. 24 소대성전·204 조웅전 상·2권도 이날 더함(prep_wanpan_val.py)
+    '완판': [15, 35, 36, 25, 12, 24, 204, 205, 206, 207],   # 205 장풍운전·206 장경전·207 삼국지 권3·4는 고소설 OCR 판독문을 사람이 고쳐 정답을 만든 것(12면씩, prep_wanpan_new3.py)
+    #   # 12 용문전(38장)은 간행지가 완산(전주)이라 2026-12-25에 경판에서 옮김. 그전 점수(경판 16종·완판 4종)와 바로 견주지 않는다. 24 소대성전·204 조웅전 상·2권도 이날 더함(prep_wanpan_val.py)
     '필사본': [110, 117, 149, 150, 96, 23, 135, 20, 27, 28],   # 135 한조삼성기봉·20 심청전(국중 23장본, 필사본)은 2026-12-13에 더함. 110 계해반정록·117 산성일기는 소설이 아니라 역사 기록이다
     # 27 심청전·28 정수경전(하버드대 필사본, 흘림)은 2026-12-15에 학습 자료(작품_원문정답)에서 옮겨 더함. 사이트 모델 p7은 이 둘을 학습하지 않았다
 }
@@ -283,6 +284,8 @@ def gt_files(work):
 # 작품 폴더에 '_채점_조정.json'이 있으면 그대로 따른다(정답 원본은 고치지 않는다). 모두 있어도 되고 없어도 된다.
 #   "뺄 면 부터": 36           이름 끝 번호가 이 수 이상인 면은 채점하지 않는다(그 뒤 정답을 믿을 수 없을 때)
 #   "정답 고침": [["찾을 글", "바꿀 글"], ...]   정답에 빠지거나 틀린 자리. 찾을 글은 정답에 꼭 한 번 나와야 한다
+#   "원문": "파일.pdf"            원문 폴더에 책이 여럿일 때 이것만 읽는다
+#   "모든 면": true             첫 면과 끝 면도 뺀 것 없이 읽는다(정답을 만든 면만 모아 둔 작품)
 #   "둘째 전사": "_입력본.txt"   다른 사람이 같은 책을 옮긴 글. 두 전사가 똑같은 글자만 채점한다
 def adjust(work, gt):
     p = [os.path.join(work, f) for f in os.listdir(work) if nfc(f) == '_채점_조정.json']
@@ -315,8 +318,9 @@ def eval_work(n, group):
     name = nfc(os.path.basename(work)); pilsa = group == '필사본'
     ADJ, gt_ = adjust(work, EA['read_gt'](gt_files(work))); GT = toks_ex(gt_, True); G2 = ADJ['_둘째']
     vocab = {}; Gi = np.array([vocab.setdefault(x, len(vocab)) for x in GT], np.int64)
-    P = EA['pages'](work)
-    if ADJ.get('뺄 면 부터'):   # 정답을 믿을 수 있는 면만 남긴 뒤 고르게 뽑는다
+    P = EA['pages'](os.path.join(work, '원문', ADJ['원문'])) if ADJ.get('원문') else EA['pages'](work)
+    if ADJ.get('모든 면'): inner = P   # 정답을 만든 면만 모아 둔 작품: 앞뒤 면을 버리지 않고 다 읽는다
+    elif ADJ.get('뺄 면 부터'):   # 정답을 믿을 수 있는 면만 남긴 뒤 고르게 뽑는다
         P = P[1:]; P = [x for x in P if int((re.findall(r'\d+', os.path.splitext(x[0])[0]) or ['0'])[-1]) < ADJ['뺄 면 부터']]; inner = P
     else: inner = P[1:-1] if len(P) > 4 else P
     pick = sorted({round(i * (len(inner) - 1) / max(1, EV_PAGES - 1)) for i in range(EV_PAGES)}) if len(inner) > EV_PAGES else range(len(inner))
