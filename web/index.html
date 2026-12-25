@@ -1897,7 +1897,7 @@ function renderCtx(P){
     if (pg<1 || (c.n && pg>c.n)){ const d=document.createElement('div'); d.className='none'; d.textContent=`${lab}이 없어요.`; box.appendChild(d); continue; }
     const fg=document.createElement('figure'), a=document.createElement('a'), im=document.createElement('img');
     a.href=url(pg,1920); a.target='_blank'; a.rel='noopener'; a.title=`${c.name} ${pg}쪽을 크게 봅니다`;
-    im.src=url(pg,800); im.loading='lazy'; im.alt=`${c.name} ${pg}쪽 (${lab})`; a.appendChild(im);
+    im.src=url(pg,960);   /* 위키미디어는 정해진 너비(500·960·1280·1920 등)만 내준다. 800은 400 오류(2026-12-25) */ im.loading='lazy'; im.alt=`${c.name} ${pg}쪽 (${lab})`; a.appendChild(im);
     const cap=document.createElement('figcaption'); cap.innerHTML=`<span>${lab} · ${pg}쪽</span><span>누르면 크게</span>`;
     fg.append(cap,a); box.appendChild(fg);
   }
