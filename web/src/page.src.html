@@ -7,7 +7,7 @@
 @font-face{font-family:"고소설 옛한글";src:url(oldhangul.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* 본명조(Noto Serif CJK KR, OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 명조로(12월 21일 저장소 주인이 고름) */
 :root{
   --bg:#ffffff; --surface:#ffffff; --sunk:#f4f5f6; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
-  --accent:#16181b; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08); --link:#2453c7; --box:#2453c7; --box2:#0f8a6c;
+  --accent:#16181b; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08); --link:#2453c7; --curch:#e8590c; --curch-bg:rgba(255,146,43,.22); --box:#2453c7; --box2:#0f8a6c;
   --warn:#8a5a00; --warn-soft:#f6ecd6; --ok:#2f6b3f; --del:#a3261b; --del-soft:rgba(190,40,30,.12); --ins:#1f6b3b; --ins-soft:rgba(40,140,70,.14);
   --f-display:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-ui:"Pretendard Variable",Pretendard,"고소설 옛한글","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -144,6 +144,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .facs svg :is(rect,polygon){fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 .facs svg .c0{stroke:var(--box)} .facs svg .c1{stroke:var(--box2)}
 .facs svg :is(rect,polygon).on{fill:var(--accent-soft);stroke-width:3}
+.facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:var(--curch-bg);stroke:var(--curch);stroke-width:1.5} .facs svg .curch line{stroke:var(--curch);stroke-width:3;vector-effect:non-scaling-stroke}
 .facs svg text{font:600 26px var(--f-mono);fill:var(--box);paint-order:stroke;stroke:var(--surface);stroke-width:6px;text-anchor:middle;pointer-events:none}
 .facs .none{padding:40px 16px;text-align:center;color:var(--muted)}
 /* 돋보기: 원문 사진의 한 자리를 크게(2~6배) */
@@ -985,7 +986,9 @@ const dropGyeokja=t=>t.replace(/격자/g,'');
 async function noteRead(g,eng,useLM,ab,a,c,t,b){
   const p=KP.prepLine(g,a,c,t,b); const {y,T,C}=await eng.run(p.data,p.shape); const lp=KP.logSoftmax(y,T,C);
   let sm=0,nn=0; for (let t2=0;t2<T;t2++){ let m=-Infinity,kk=0; for (let c2=0;c2<C;c2++) if (lp[t2*C+c2]>m){ m=lp[t2*C+c2]; kk=c2; } if (kk){ sm+=Math.exp(m); nn++; } }
-  return {text: useLM ? KP.beam(lp,T,C,eng.cs,eng.LMx||eng.LM,...ab) : KP.greedy(lp,T,C,eng.cs), conf:nn?sm/nn:0, n:nn};
+  const text = useLM ? KP.beam(lp,T,C,eng.cs,eng.LMx||eng.LM,...ab) : KP.greedy(lp,T,C,eng.cs);
+  let ys=[]; try { ys=charYs(lp,T,C,eng.cs,text,p).map(v=>t+v*(b-t)); } catch(e){}
+  return {text, conf:nn?sm/nn:0, n:nn, ys};
 }
 async function readNotes(g, seg, k, eng, useLM, ab){
   let [x0,x1]=seg.cols[k], [y0,y1]=seg.rows[k], box=[x0,y0,x1,y1];
@@ -1009,17 +1012,19 @@ async function readNotes(g, seg, k, eng, useLM, ab){
     const both = R.text && L.text && R.n>=2 && L.n>=2;
     if (both && split>W.conf){
       for (const q of st){ split=(split*nn+q.conf*q.n)/(nn+q.n); nn+=q.n; txt+=q.text; }
-      keep.push({s,e,text:'〔'+txt+'〕',conf:split,n:nn});
+      const nst=st.reduce((q,z)=>q+toksOf(z.text).length,0);   // 왼쪽 행에서 떼어 온 줄은 자리를 모르므로 왼쪽 줄 끝에 둔다
+      keep.push({s,e,text:'〔'+txt+'〕',conf:split,n:nn, ys:[y0+s,...R.ys,...L.ys,...new Array(nst).fill(y0+e),y0+e], xs:[0,...R.ys.map(()=>1),...L.ys.map(()=>2),...new Array(nst).fill(2),0], xv:xv/(x1-x0)});
     }
   }
   if (!keep.length) return null;
-  const parts=[]; let yy=0, cs=0, cn=0;
+  const parts=[], ys=[], xs=[]; let yy=0, cs=0, cn=0; const main=M=>{ parts.push(M.text); ys.push(...M.ys); xs.push(...M.ys.map(()=>0)); cs+=M.conf*M.n; cn+=M.n; };
   for (const q of keep){
-    if (q.s-yy>0.4*seg.w0){ const M=await rd(x0,x1,y0+yy,y0+q.s); parts.push(M.text); cs+=M.conf*M.n; cn+=M.n; }
-    parts.push(q.text); cs+=q.conf*q.n; cn+=q.n; yy=q.e;
+    if (q.s-yy>0.4*seg.w0){ main(await rd(x0,x1,y0+yy,y0+q.s)); }
+    parts.push(q.text); ys.push(...q.ys); xs.push(...q.xs); cs+=q.conf*q.n; cn+=q.n; yy=q.e;
   }
-  if ((y1-y0)-yy>0.4*seg.w0){ const M=await rd(x0,x1,y0+yy,y1); parts.push(M.text); cs+=M.conf*M.n; cn+=M.n; }
-  return {text:parts.join(''), conf:cn?cs/cn:0};
+  if ((y1-y0)-yy>0.4*seg.w0){ main(await rd(x0,x1,y0+yy,y1)); }
+  const text=parts.join('');
+  return {text, conf:cn?cs/cn:0, at: toksOf(text).length===ys.length ? {s:text, y:ys.map(v=>Math.round((v-y0)/(y1-y0)*1000)), x:xs, xv:keep[0].xv} : null};
 }
 // opt: {a, b} 읽을 쪽 범위(없으면 시작·끝 쪽 칸), append 지금 면들 뒤에 이어 붙이기(한 면씩 읽기의 다음 면),
 //      step 한 면씩 읽기(행마다 판독 확률을 남겨 두고, 다음 면으로 넘어갈 때 앞 면에서 고친 것을 반영해 다시 풂)
@@ -1098,19 +1103,19 @@ async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; 
           const td=performance.now(); const lp=KP.logSoftmax(y,T,C); const ab = (CFG.lmAB||{})[state.runKind] || []; let text = useLM ? KP.beam(lp,T,C,eng.cs,eng.LMx||eng.LM,...ab) : KP.greedy(lp,T,C,eng.cs); tm('디코딩·보정', td);
           let sm=0, nn=0; for (let t=0;t<T;t++){ let m=-Infinity, kk=0; for (let c=0;c<C;c++) if (lp[t*C+c]>m){ m=lp[t*C+c]; kk=c; } if (kk){ sm+=Math.exp(m); nn++; } }
           let conf=nn?sm/nn:0;
-          let keep = keepLP && useLM;
+          let keep = keepLP && useLM, at=null; try { at={s:text, y:charYs(lp,T,C,eng.cs,text,p).map(v=>Math.round(v*1000))}; } catch(e){}
           const tn=performance.now();
-          if (seg.rows && state.runKind==='pilsa'){ const r=await readNotes(g,seg,k,eng,useLM,ab); if (r){ text=r.text; conf=r.conf; keep=false; } }
+          if (seg.rows && state.runKind==='pilsa'){ const r=await readNotes(g,seg,k,eng,useLM,ab); if (r){ text=r.text; conf=r.conf; keep=false; at=r.at; } }
           if (state.runKind==='pilsa') text=dropGyeokja(text);
           if (state.runKind==='pilsa'){ try { const R=repMarks(lp,T,C,eng.cs,text,p); if (window.__repDbg) window.__repDbg.push({no:state.cur,k,text,out:R.text,dbg:R.dbg,img:p}); text=R.text; } catch(e){ console.warn('반복 부호',e); } }
           tm('협주·반복 부호', tn);
           let low=null; try { low=lowSpans(lp,T,C,eng.cs,text); } catch(e){}
-          res[k]={text, conf, low, lp: keep ? {lp,T,C} : null}; got++;
+          res[k]={text, conf, low, at, lp: keep ? {lp,T,C} : null}; got++;
           const per = median(lineMs)/1000, remainPages = Math.max(0,(state.total||1)-done-1);
           setMsg(`${lab} ${got}/${n}행 판독 중 · 남은 시간 약 ${fmtTime(per*((n-got)+remainPages*n))} · ${eng.label||''}로 읽는 중`);
           setBar((done + got/n)/(state.total||1));
           // 앞에서부터 이어진 행까지만 화면에 넣는다
-          let changed=false; while (P.lines.length<n && res[P.lines.length]){ const r=res[P.lines.length]; const L={text:r.text, orig:r.text}; if (r.lp) L._lp=r.lp; if (r.low && r.low.length){ L.lowAt=r.low; L.lowOf=r.text; } P.lines.push(L); (P.conf=P.conf||[]).push(r.conf); changed=true; }
+          let changed=false; while (P.lines.length<n && res[P.lines.length]){ const r=res[P.lines.length]; const L={text:r.text, orig:r.text}; if (r.lp) L._lp=r.lp; if (r.at) L.at=r.at; if (r.low && r.low.length){ L.lowAt=r.low; L.lowOf=r.text; } P.lines.push(L); (P.conf=P.conf||[]).push(r.conf); changed=true; }
           if (changed && state.cur===idx) renderCurrent(true);
         };
         // runAll: 행들을 워커 수만큼 동시에 맡긴다. started는 마지막 행까지 다 맡겼을 때, all은 다 읽었을 때 풀린다
@@ -1394,6 +1399,7 @@ function renderCurrent(partial){
     facs.querySelectorAll('[data-k]').forEach(r=>r.addEventListener('click',()=>{ select(lineOfCol(state.pages[state.cur], +r.dataset.k), true); }));
     if (ZOOM!==1) applyZoom();
   }
+  delete $('boxHint').dataset.was; markCur();
   if (partial && state.cmp && body.dataset.no==plab(P)) return;
   if (partial && body.querySelector('ol') && body.dataset.no==plab(P)){
     const ol=body.querySelector('ol');
@@ -1600,7 +1606,88 @@ function repMarks(lp,T,C,chars,text,p){
   }
   return {text:fT.join(''), dbg};
 }
+// ---------- 커서가 있는 글자를 원문 사진에 표시 ----------
+// 판독 모델이 자모마다 어느 프레임에서 읽었는지로 글자 자리를 잡는다(행 길이에 대한 비율 0~1).
+function charYs(lp,T,C,chars,text,p){
+  const em=[]; let prev=0;
+  for (let t=0;t<T;t++){ let k=0, m=-Infinity; for (let c=0;c<C;c++) if (lp[t*C+c]>m){ m=lp[t*C+c]; k=c; }
+    if (k!==0 && k!==prev) em.push({ch:chars[k-1], t0:t, t1:t}); else if (k!==0 && k===prev) em[em.length-1].t1=t;
+    prev=k; }
+  const gT=[], y=[], sc=(p.shape[3]/T)/(p.nw||p.shape[3]); let i=0;
+  for (const tk of (em.map(e=>e.ch).join('').match(GCL)||[])){ const a=em[i], b=em[i+tk.length-1]||a; i+=tk.length; gT.push(tk.normalize('NFC')); y.push(Math.min(1,((a.t0+b.t1)/2+0.5)*sc)); }
+  return carryYs(toksOf(text), gT, y);
+}
+// 자리를 아는 글자 묶음(b, 자리 y)에서 지금 글자들(a)의 자리를 구한다. 고치거나 넣은 글자는 앞뒤 글자 사이에 둔다
+function carryYs(a,b,y){
+  const n=a.length, m=b.length; if (!n) return []; if (!m) return a.map((_,i)=>(i+0.5)/n);
+  const gap = m>1 ? (y[m-1]-y[0])/(m-1) : 1/Math.max(n,1), Y=i=> i<0 ? y[0]-gap : i>=m ? y[m-1]+gap : y[i];
+  const map=alignG(a,b), out=new Array(n); let i=0;
+  while (i<n){
+    if (map[i]>=0){ out[i]=y[map[i]]; i++; continue; }
+    let j=i; while (j<n && map[j]<0) j++;
+    const lo=i?map[i-1]:-1, hi=j<n?map[j]:m, c=j-i, o=hi-lo-1;
+    if (o===c) for (let q=0;q<c;q++) out[i+q]=y[lo+1+q];
+    else if (o>0){ const s=(Y(lo)+Y(lo+1))/2, e=(Y(hi-1)+Y(hi))/2; for (let q=0;q<c;q++) out[i+q]=s+(e-s)*(q+0.5)/c; }
+    else for (let q=0;q<c;q++) out[i+q]=Y(lo)+(Y(hi)-Y(lo))*(q+1)/(c+1);
+    i=j;
+  }
+  return out;
+}
+// 글자 자리를 모르는 행(예전에 저장한 작업, 미리 읽어 둔 예시)은 행에서 먹이 있는 위아래 사이를 글자 수로 고르게 나눈다
+function evenYs(P,ck,n){
+  let a=0, b=1;
+  try { const [x0,x1]=P.cols[ck], [y0,y1]=(P.rows&&P.rows[ck])||[P.t,P.bt], im=$('facs').querySelector('.stage img'), s=im.naturalWidth/P.W, w=24, h=300, cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const g=cv.getContext('2d',{willReadFrequently:true}), pad=(x1-x0)*0.12; g.drawImage(im,(x0+pad)*s,y0*s,(x1-x0-2*pad)*s,(y1-y0)*s,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data, v=[]; for (let i=0;i<w*h;i++) v.push(d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11);
+    const so=[...v].sort((p,q)=>p-q), bg=so[Math.floor(so.length*0.8)], ink=so[Math.floor(so.length*0.03)], th=(bg+ink)/2, r=[];
+    for (let y=0;y<h;y++){ let c=0; for (let x=0;x<w;x++) if (v[y*w+x]<th) c++; if (c>=2 && c<w*0.9) r.push(y); }
+    if (r.length>h*0.15){ a=r[0]/h; b=(r[r.length-1]+1)/h; } } catch(e){}
+  return Array.from({length:n},(_,i)=>a+(b-a)*(i+0.5)/n);
+}
+// 커서가 몇째 행 몇째 글자에 있는지: {k 행, i 글자(0부터), j 고른 글자 끝, end 행 끝에 있음}
+function curSpot(){
+  const P=state.pages[state.cur]; if (!P || state.cmp) return null;
+  const tx = IME.on ? ED.tx : (document.activeElement && document.activeElement.classList.contains('tx') ? document.activeElement : null);
+  if (!tx || !tx.isConnected) return null;
+  let a,b; const comp=IME.on && IME.comp && IME.tx===tx;
+  if (comp){ a=IME.pos0; b=a+IME.len; } else if (IME.on){ a=Math.min(ED.pos,ED.anc); b=Math.max(ED.pos,ED.anc); } else { a=b=caretInCE(tx); if (a===null) return null; }
+  const dk=tx.closest('li').dataset.k, cnt=(t,p)=>toksOf(t.slice(0,p)).filter(g=>!isWS(g)).length; let k, i, j;
+  if (dk==='sp'){
+    const t=getT(tx), ls=spLive(P); if (!ls.length) return null; i=cnt(t,a); j=cnt(t,b);
+    for (let q=0;q<ls.length;q++){ const n=toksOf(ls[q].L.text).filter(g=>!isWS(g)).length; if (i<n || q===ls.length-1){ k=ls[q].k; j=Math.min(j,n); break; } i-=n; j-=n; }
+  } else { k=+dk; i=cnt(getT(tx),a); j=cnt(getT(tx),b); }
+  const L=P.lines[k]; if (!L) return null; const n=toksOf(L.text).filter(g=>!isWS(g)).length;
+  const end = i>=n; if (end) i=n-1; return {P,k,i,j:Math.max(j,i+1),n,end};
+}
+function markCur(){ if (markCur.q) return; markCur.q=true; requestAnimationFrame(()=>{ markCur.q=false; try { drawCur(); } catch(e){ console.warn('커서 표시',e); } }); }
+function drawCur(){
+  const svg=$('facs').querySelector('.stage svg'); if (!svg) return; let g=svg.querySelector('.curch'); const c=curSpot(), hint=$('boxHint');
+  if (!c || !c.n){ if (g) g.remove(); if (hint.dataset.was){ hint.textContent=hint.dataset.was; delete hint.dataset.was; } return; }
+  const {P,k,i,j,end}=c, L=P.lines[k], ck=colOf(P,k);
+  if (!hint.dataset.was) hint.dataset.was=hint.textContent;
+  hint.textContent = `${k+1}행 ${end?'끝':(i+1)+(j>i+1?'~'+j:'')+'번째 글자'}`;
+  if (ck<0 || !P.cols[ck]){ if (g) g.remove(); return; }   // 직접 넣은 행은 사진에 자리가 없다
+  const T=toksOf(L.text).filter(q=>!isWS(q)), at=L.at, src=at && toksOf(at.s);
+  const ys = at && src.length===at.y.length ? carryYs(T,src,at.y.map(v=>v/1000)) : evenYs(P,ck,T.length);
+  const side = at && at.x ? q=>{ const m=alignG(T,src); return m[q]>=0 ? at.x[m[q]] : 0; } : ()=>0, sd=side(i);   // 협주: 1 오른쪽 줄, 2 왼쪽 줄
+  const [y0,y1]=(P.rows&&P.rows[ck])||[P.t,P.bt], H=y1-y0, [a,b]=P.cols[ck], sk=P.skew&&P.skew[ck];
+  const gaps=ys.slice(1).map((v,q)=>v-ys[q]).filter(v=>v>0).sort((p,q)=>p-q), gap=gaps.length?gaps[gaps.length>>1]:1/ys.length;
+  const edge=q=>{ const u=ys[q-1], v=ys[q]; if (u===undefined) return v-gap/2; if (v===undefined) return u+gap/2; return v-u>1.6*gap||v<u ? null : (u+v)/2; };   // 사이가 넓거나(빈칸) 줄이 바뀌면 글자 크기만큼만
+  let t=edge(i), d=edge(j); if (t===null) t=ys[i]-gap/2; if (d===null) d=ys[j-1]+gap/2; if (at){ t+=0.12*gap; d+=0.12*gap; }   // 모델이 글자 가운데보다 조금 위에서 읽어서 그만큼 내린다
+  t=Math.max(0,t); d=Math.min(1,Math.max(d,t+0.01));
+  let xl=a, xr=b; if (sk){ const m=sk[0]+(sk[1]-sk[0])*(t+d)/2; xl=m-sk[2]; xr=m+sk[2]; }
+  if (sd && at.xv){ const xm=xl+(xr-xl)*at.xv; if (sd===1) xl=xm; else xr=xm; }
+  if (!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','curch'); }
+  const yt=y0+t*H, yb=y0+d*H, yl=end?yb:yt;
+  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/><line x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"/>`;
+  g.dataset.at=(k+1)+'/'+(i+1); svg.appendChild(g);
+  const f=$('facs'), key=k+'/'+i; if (ZOOM>1 && drawCur.last!==key){ const r=g.getBoundingClientRect(), v=f.getBoundingClientRect();   // 키운 사진에서는 글자가 보이게 옮긴다
+    if (r.top<v.top+20 || r.bottom>v.bottom-20) f.scrollTop+=r.top-v.top-f.clientHeight/2; if (r.left<v.left || r.right>v.right) f.scrollLeft+=r.left-v.left-f.clientWidth/2; }
+  drawCur.last=key;
+}
+document.addEventListener('selectionchange',()=>{ if (!IME.on) markCur(); });
 function paint(tx){
+  if (ED.tx===tx) markCur();
   const t=lineOf(tx).text, on=ED.tx===tx && document.activeElement===$('kbd');
   tx.textContent='';
   const a=on?Math.min(ED.pos,ED.anc):t.length, b=on?Math.max(ED.pos,ED.anc):t.length;
@@ -2612,7 +2699,7 @@ $('copyAll').onclick=()=>copyText(allText(), '전체 판독문을 복사했습�
 function snapshot(){
   // 아직 읽는 중인 면(행 일부만 읽음)은 저장하지 않는다. 이어서 할 때 그 면부터 다시 읽음
   const pages=state.pages.filter(P=>!P.sample && !P._bg && !(state.running && P.status==='ok' && P.lines.length<(P.cols||[]).length)).map(P=>({no:P.no, side:P.side||'', split:P.split||null, srcW:P.srcW||P.W, W:P.W, H:P.H, t:P.t, bt:P.bt, cols:P.cols, ...(P.rows?{rows:P.rows}:{}), ...(P.skew&&P.skew.some(Boolean)?{skew:P.skew}:{}),
-    lines:P.lines.map(l=>{ const o={text:l.text, orig:l.orig}; if (l.removed) o.removed=true; if (l.added) o.added=true; if (memoRanges(l).length){ o.memoTo=l.memoTo; o.memoAt=l.memoAt; } if (lowRanges(l).length){ o.lowOf=l.lowOf; o.lowAt=l.lowAt; } tyPrune(l); if (l.ty) o.ty=l.ty; if (P.spDone){ spEnsure(l); o.sp=l.sp; if (l.brk) o.brk=true; } return o; }), conf:P.conf||[], status:P.status, note:P.note||'', reveal:!!P.reveal, flipped:!!P.flipped, spDone:!!P.spDone, ...(P.spAuto?{spAuto:P.spAuto}:{}), ...(P.spChecked===false?{spChecked:false}:{}), ...(P.lost&&P.lost.length?{lost:P.lost}:{}), ...(P.checked?{checked:true}:{}), ...(P.tiers?{tiers:P.tiers}:{})}));
+    lines:P.lines.map(l=>{ const o={text:l.text, orig:l.orig}; if (l.removed) o.removed=true; if (l.added) o.added=true; if (l.at) o.at=l.at; if (memoRanges(l).length){ o.memoTo=l.memoTo; o.memoAt=l.memoAt; } if (lowRanges(l).length){ o.lowOf=l.lowOf; o.lowAt=l.lowAt; } tyPrune(l); if (l.ty) o.ty=l.ty; if (P.spDone){ spEnsure(l); o.sp=l.sp; if (l.brk) o.brk=true; } return o; }), conf:P.conf||[], status:P.status, note:P.note||'', reveal:!!P.reveal, flipped:!!P.flipped, spDone:!!P.spDone, ...(P.spAuto?{spAuto:P.spAuto}:{}), ...(P.spChecked===false?{spChecked:false}:{}), ...(P.lost&&P.lost.length?{lost:P.lost}:{}), ...(P.checked?{checked:true}:{}), ...(P.tiers?{tiers:P.tiers}:{})}));
   const P=state.pages[state.cur], cur = P && !P.sample ? {no:P.no, side:P.side||''} : null;
   return {format:'bangakbon-ocr', version:1, src:state.name, model:runLabel(), made:new Date().toISOString(), fileKey:state.fileKey, size:state.file&&state.file.size||0, ...(cur?{cur}:{}), pages};
 }

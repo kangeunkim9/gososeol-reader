@@ -378,7 +378,7 @@ function toInput(r){
     const SH=48, nw=Math.min(1280, Math.max(64, Math.trunc(r.w*SH/r.h)));
     const z=resizeBilinear(r, nw, SH), W=Math.ceil(nw/32)*32, f=new Float32Array(3*SH*W).fill(1);
     for (let y=0;y<SH;y++) for (let x=0;x<nw;x++){ const v=z.d[y*nw+x]/127.5-1; f[y*W+x]=v; f[SH*W+y*W+x]=v; f[2*SH*W+y*W+x]=v; }
-    return {data:f, w:W, shape:[1,3,SH,W]};
+    return {data:f, w:W, nw, shape:[1,3,SH,W]};   // nw: 흰 바탕을 채우기 전 행 그림 너비(글자 자리를 셀 때 씀)
   }
   const nw = Math.min(MAXW, Math.max(32, Math.trunc(r.w*H/r.h)));
   const z = resizeBilinear(r, nw, H);
