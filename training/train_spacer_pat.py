@@ -86,7 +86,7 @@ class Spacer(nn.Module):
         for i, c in enumerate(s.c):
             y = torch.relu(c(z)); z = y + z if i else y
         return s.out(z).squeeze(1)
-class SpacerDeep(nn.Module):   # 2.0.0 시험: 팽창 합성곱을 6층(1·2·4·8·16·32)으로 늘려 앞뒤 약 250글자를 봄
+class SpacerDeep(nn.Module):   # 2.0.0 시험: 팽창 합성곱을 6층(1·2·4·8·16·32)으로 늘려 앞뒤로 각각 65글자(모두 131글자)를 봄
     def __init__(s, n, e=96, h=192, dil=(1, 2, 4, 8, 16, 32)):
         super().__init__(); s.emb = nn.Embedding(n, e); s.inp = nn.Conv1d(e, h, 5, padding=2)
         s.c = nn.ModuleList([nn.Conv1d(h, h, 3, padding=d, dilation=d) for d in dil])
