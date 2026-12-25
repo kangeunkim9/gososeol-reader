@@ -1303,8 +1303,19 @@ function applyZoom(keep){ const facs=$('facs'), img=facs.querySelector('.stage i
   const fit=img.getBoundingClientRect().width, cw=facs.clientWidth-20, base = ZOOM>1 ? Math.max(fit, cw) : fit;
   facs.classList.add('zoomed'); img.style.width=Math.round(base*ZOOM)+'px';
   if (keep){ facs.scrollLeft=cx*facs.scrollWidth-facs.clientWidth/2; facs.scrollTop=cy*facs.scrollHeight-facs.clientHeight/2; } }
-function zoomBy(d){ let i=ZSTEPS.indexOf(ZOOM); if (i<0) i=2; i=Math.max(0, Math.min(ZSTEPS.length-1, i+d)); if (ZSTEPS[i]===ZOOM) return; ZOOM=ZSTEPS[i]; applyZoom(true); }
-$('zoomIn').onclick=()=>{ zoomBy(1); gc('원문크게'); }; $('zoomOut').onclick=()=>zoomBy(-1); $('zoomFit').onclick=()=>{ ZOOM=1; applyZoom(); };
+// 노트북처럼 화면이 낮으면 한 면을 다 넣은 사진의 글자가 너무 작다. 행 너비가 28픽셀보다 좁게 나오면 글자를 읽을 만큼 키우고 첫 행부터 보인다(2026-12-25)
+// 이용자가 크기를 바꾸면 그 크기를 이 브라우저에 기억해 다음 면부터 그대로 쓴다. 폰(좁은 화면)에서는 저절로 키우지 않는다
+let ZKEEP=(()=>{ try { const v=+localStorage.getItem('facsZoom'); return ZSTEPS.includes(v) ? v : 0; } catch(e){ return 0; } })();
+function keepZoom(){ ZKEEP=ZOOM; try { localStorage.setItem('facsZoom',ZOOM); } catch(e){} }
+function autoZoom(P){ const f=$('facs'), cw=f.clientWidth-20; if (!P || !P.cols || P.cols.length<3 || cw<100 || f.dataset.az===P.url) return; f.dataset.az=P.url;
+  const ws=P.cols.map(([a,c])=>c-a).sort((x,y)=>x-y), w=ws[ws.length>>1], sh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stepH'))||0;
+  if (ZKEEP) ZOOM=ZKEEP;
+  else if (!matchMedia('(min-width:821px)').matches) ZOOM=1;
+  else { const fit=Math.min(cw, P.W, (innerHeight-90-sh)*P.W/P.H); ZOOM = w*fit/P.W>=28 ? 1 : ZSTEPS.find(z=>z>1 && w*cw*z/P.W>=46) || 2.5; ZOOM=Math.min(ZOOM,2.5); }
+  applyZoom();
+  if (ZOOM>1){ const k=f.querySelector('.stage img').getBoundingClientRect().width/P.W; f.scrollLeft=Math.max(...P.cols.map(c=>c[1]))*k+30-f.clientWidth; f.scrollTop=Math.max(0,P.t*k-34); } }
+function zoomBy(d){ let i=ZSTEPS.indexOf(ZOOM); if (i<0) i=2; i=Math.max(0, Math.min(ZSTEPS.length-1, i+d)); if (ZSTEPS[i]===ZOOM) return; ZOOM=ZSTEPS[i]; keepZoom(); applyZoom(true); }
+$('zoomIn').onclick=()=>{ zoomBy(1); gc('원문크게'); }; $('zoomOut').onclick=()=>zoomBy(-1); $('zoomFit').onclick=()=>{ ZOOM=1; keepZoom(); applyZoom(); };
 $('facs').addEventListener('wheel', e=>{ if (!(e.ctrlKey||e.metaKey) || MAG) return; e.preventDefault(); zoomBy(e.deltaY<0?1:-1); }, {passive:false});
 addEventListener('resize', ()=>{ if (ZOOM!==1) applyZoom(true); });
 // 키운 사진은 마우스로 끌어 옮긴다(12월 21일). 조금만 움직이고 놓으면 보통 누르기(행 고르기)로 본다. 돋보기를 켠 동안은 끌지 않는다
@@ -1730,7 +1741,7 @@ async function readNotes(g, seg, k, eng, useLM, ab){
 // opt: {a, b} 읽을 쪽 범위(없으면 시작·끝 쪽 칸), append 지금 면들 뒤에 이어 붙이기(한 면씩 읽기의 다음 면),
 //      step 한 면씩 읽기(행마다 판독 확률을 남겨 두고, 다음 면으로 넘어갈 때 앞 면에서 고친 것을 반영해 다시 풂)
 // 첫 화면 / 판독 화면 바꾸기. 읽기를 시작하면 판독 화면으로 가고, '← 처음 화면'으로 돌아가도 하던 작업은 그대로 남는다
-function setView(v){ document.body.classList.toggle('work', v==='work'); viewSync(); window.scrollTo(0,0); }
+function setView(v){ document.body.classList.toggle('work', v==='work'); viewSync(); window.scrollTo(0,0); if (v==='work') autoZoom(state.pages[state.cur]); }
 function viewSync(){ const has=state.pages.length>0, name=state.name||(state.pages[0]&&state.pages[0].sample?'예시 면':'');
   const wn=$('workName'); if (wn) wn.textContent=name; const hb=$('homeBack'); if (hb) hb.hidden=!(has && !document.body.classList.contains('work')); const bn=$('backWorkName'); if (bn) bn.textContent=name; }
 async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; const app=!!opt.append; if (!app) setView('work');
@@ -2103,6 +2114,7 @@ function renderCurrent(partial){
     facs.innerHTML=`<div class="stage"><img src="${P.url}" alt="${esc(label)} 사진" width="${P.W}" height="${P.H}"><svg viewBox="0 0 ${P.W} ${P.H}" preserveAspectRatio="none" role="img" aria-label="행 나눈 틀 ${P.cols.length}개">${rects}</svg></div>`;
     facs.querySelectorAll('[data-k]').forEach(r=>r.addEventListener('click',()=>{ select(lineOfCol(state.pages[state.cur], +r.dataset.k), true); }));
     if (ZOOM!==1) applyZoom();
+    autoZoom(P);
   }
   delete $('boxHint').dataset.was; markCur();
   if (partial && state.cmp && body.dataset.no==plab(P)) return;
