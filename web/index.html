@@ -7,7 +7,7 @@
 @font-face{font-family:"고소설 옛한글";src:url(oldhangul.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF,U+AC00-D7A3,U+302E-302F,U+3014-3015,U+3003,U+25A1}   /* 본명조(Noto Serif CJK KR, OFL)에서 한글·옛한글만 뽑은 것. 판독문·띄어쓴 글을 어느 환경에서나 같은 명조로(12월 21일 저장소 주인이 고름) */
 :root{
   --bg:#ffffff; --surface:#ffffff; --sunk:#f4f5f6; --ink:#16181b; --muted:#6b7078; --line:#e6e7e9;
-  --accent:#16181b; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08); --link:#2453c7; --curch:#e8590c; --curch-bg:rgba(255,146,43,.22); --box:#2453c7; --box2:#0f8a6c;
+  --accent:#16181b; --accent-ink:#ffffff; --accent-soft:rgba(36,83,199,.08); --link:#2453c7; --curch:#e8590c; --box:#2453c7; --box2:#0f8a6c;
   --warn:#8a5a00; --warn-soft:#f6ecd6; --ok:#2f6b3f; --del:#a3261b; --del-soft:rgba(190,40,30,.12); --ins:#1f6b3b; --ins-soft:rgba(40,140,70,.14);
   --f-display:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-ui:"Pretendard Variable",Pretendard,"고소설 옛한글","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -144,7 +144,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .facs svg :is(rect,polygon){fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 .facs svg .c0{stroke:var(--box)} .facs svg .c1{stroke:var(--box2)}
 .facs svg :is(rect,polygon).on{fill:var(--accent-soft);stroke-width:3}
-.facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:var(--curch-bg);stroke:var(--curch);stroke-width:1.5} .facs svg .curch line{stroke:var(--curch);stroke-width:3;vector-effect:non-scaling-stroke}
+.facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:none;stroke:none} .facs svg .curch line{stroke:var(--curch);vector-effect:non-scaling-stroke;stroke-linecap:round}
+.facs svg .curch .ln{stroke-width:2;animation:blink 1.06s steps(1) infinite} .facs svg .curch .dot{stroke-width:6} .facs svg .curch .bar{stroke-width:3}
 .facs svg text{font:600 26px var(--f-mono);fill:var(--box);paint-order:stroke;stroke:var(--surface);stroke-width:6px;text-anchor:middle;pointer-events:none}
 .facs .none{padding:40px 16px;text-align:center;color:var(--muted)}
 /* 돋보기: 원문 사진의 한 자리를 크게(2~6배) */
@@ -217,7 +218,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .vert .tx .caret::after{left:50%;top:-1px;width:1.2em;height:0;transform:translateX(-50%);border-left:0;border-top:2px solid var(--accent)}
 .tx .caret.comp::after{animation:none}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.tx .caret::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.tx .caret::after,.facs svg .curch .ln{animation:none}}
 .linetools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;padding:10px 14px 14px;border-top:1px dashed var(--line)}
 .linetools .note{flex:1 1 280px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
 .kk{display:inline-flex;align-items:center;gap:3px;margin:2px 12px 2px 0;white-space:nowrap;font-family:var(--f-ui,inherit);color:var(--ink)} .kk b{font-family:var(--f-old);font-size:1.3rem;line-height:1;min-width:1.3em;text-align:center;font-weight:600}.kk kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
@@ -2370,8 +2371,9 @@ function drawCur(){
   let xl=a, xr=b; if (sk){ const m=sk[0]+(sk[1]-sk[0])*(t+d)/2; xl=m-sk[2]; xr=m+sk[2]; }
   if (sd && at.xv){ const xm=xl+(xr-xl)*at.xv; if (sd===1) xl=xm; else xr=xm; }
   if (!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','curch'); }
-  const yt=y0+t*H, yb=y0+d*H, yl=end?yb:yt;
-  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/><line x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"/>`;
+  const xg=xr+(b-a)*0.12, yt=y0+t*H, yb=y0+d*H, yl=end?yb:yt;
+  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/><line class="ln" x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"/>`+
+    (j>i+1 ? `<line class="bar" x1="${xg}" x2="${xg}" y1="${yt}" y2="${yb}"/>` : end ? '' : `<line class="dot" x1="${xg}" x2="${xg}" y1="${(yt+yb)/2}" y2="${(yt+yb)/2}"/>`);   // 원문을 가리지 않게: 글자 사이에 깜빡이는 줄, 행 오른쪽 가장자리에 점(여러 글자를 골랐으면 세로줄)
   g.dataset.at=(k+1)+'/'+(i+1); svg.appendChild(g);
   const f=$('facs'), key=k+'/'+i; if (ZOOM>1 && drawCur.last!==key){ const r=g.getBoundingClientRect(), v=f.getBoundingClientRect();   // 키운 사진에서는 글자가 보이게 옮긴다
     if (r.top<v.top+20 || r.bottom>v.bottom-20) f.scrollTop+=r.top-v.top-f.clientHeight/2; if (r.left<v.left || r.right>v.right) f.scrollLeft+=r.left-v.left-f.clientWidth/2; }
