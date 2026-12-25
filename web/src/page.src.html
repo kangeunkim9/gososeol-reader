@@ -221,6 +221,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .tx .sel{background:var(--accent-soft);outline:1px solid var(--accent-soft)}
 .tx .compseg{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 /* 커서는 줄바꿈 자리를 만들지 않는 빈 인라인으로 두고(inline-block이면 낱말 가운데서 줄이 바뀌어 글이 위아래로 옮겨 다님), 막대는 ::after로 그린다 */
+html{scroll-padding:80px 0 calc(var(--stepH,0px) + 80px)}   /* 옛한글 자판을 껐을 때도 커서가 아래 띠에 가리지 않게 */
 .tx .caret{display:inline;position:relative}
 .tx .caret::after{content:'';position:absolute;left:-1px;top:50%;height:1.2em;transform:translateY(-55%);border-left:2px solid var(--accent);pointer-events:none;animation:blink 1.06s steps(1) infinite}
 .vert .tx .caret::after{left:50%;top:-1px;width:1.2em;height:0;transform:translateX(-50%);border-left:0;border-top:2px solid var(--accent)}
@@ -1715,6 +1716,16 @@ function drawCur(){
   drawCur.last=key;
 }
 document.addEventListener('selectionchange',()=>{ if (!IME.on) markCur(); });
+// 자판으로 커서를 옮기거나 글을 치면 화면이 따라간다. 아래에 붙은 띠(보내기·다음 면으로)에 가리지 않고, 앞뒤로 세 줄쯤 더 보이게 둔다(2026-12-25)
+// 마우스로 누른 자리는 이미 보이는 곳이니 화면을 움직이지 않는다
+let BYKEY=false; addEventListener('pointerdown',()=>{ BYKEY=false; },true); addEventListener('keydown',()=>{ BYKEY=true; },true);
+function keepCaret(tx){
+  if (!BYKEY) return; const c=tx.querySelector('.caret'); if (!c) return;
+  const r=c.getBoundingClientRect(), lh=parseFloat(getComputedStyle(tx).lineHeight)||30, vv=window.visualViewport, H=vv?vv.height:innerHeight;
+  const sh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stepH'))||0, pad=Math.min(lh*2.5,(H-sh)/4), mid=(r.top+r.bottom)/2;
+  const over=mid+lh/2+pad-(H-sh), under=pad+lh/2-mid;
+  if (over>0) scrollBy(0,over); else if (under>0) scrollBy(0,-under);
+}
 function paint(tx){
   if (ED.tx===tx) markCur();
   const t=lineOf(tx).text, on=ED.tx===tx && document.activeElement===$('kbd');
@@ -1729,6 +1740,7 @@ function paint(tx){
     seg(t.slice(s,e),s,cls); }
   if (on && ED.pos===t.length) caret();
   if (on && IME.comp){ const s=IME.pos0, e=IME.pos0+IME.len; tx.querySelectorAll('span[data-o]').forEach(x=>{ const o=+x.dataset.o; if (o<e && o+x.textContent.length>s) x.classList.add('compseg'); }); }
+  if (on) keepCaret(tx);
   if (on && tx.closest('li').dataset.k==='sp'){ const k=spLineAt(state.pages[state.cur],ED.pos); if (k!=null && k!==active) select(k,false); }
 }
 // 글자마다 화면 위치를 재서 누른 자리에 가장 가까운 글자 경계를 찾는다.
