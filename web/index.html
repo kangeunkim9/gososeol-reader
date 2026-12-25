@@ -85,13 +85,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .recent[hidden]{display:none}
 #saveInfo{color:var(--muted)}
 #bookPick{max-width:16em}
-.ctxPages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ctxPages{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px;font-size:.92rem}
 .ctxPages[hidden]{display:none}
-.ctxPages figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--surface);min-width:0}
-.ctxPages figcaption{font-size:.82rem;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
-.ctxPages img{display:block;width:100%;height:auto;border-radius:4px;background:var(--sunk)}
-.ctxPages .none{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
-.ctxPages .book{grid-column:1/-1;justify-self:start}
+.ctxPages .none{color:var(--muted)}
+.ctxPages a{color:var(--accent)}
 .mine{flex-basis:100%;border-top:1px solid var(--line);padding-top:10px}
 .mine[hidden]{display:none}
 .mine ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:320px;overflow:auto}
@@ -1886,20 +1883,16 @@ async function rereadPage(P){
 }
 // 받은 책의 원본 PDF 내려받기 링크(위키미디어 공용 원본 파일)
 function pdfLink(url, local){ if (!url) return; const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.download=local||''; a.className='pdfdl'; a.textContent='원본 PDF 내려받기'; a.title=local ? '고소설 OCR에 올려 둔 이 책의 PDF 원본을 내려받아요' : '위키미디어 공용에 있는 이 책의 PDF 원본을 엽니다. 열린 창에서 저장하세요'; $('fname').append(' · ', a); }
-// 고칠 면 하나 받기로 받은 면이면 그 앞뒤 면을 작게 보여 준다(문맥 확인용, 누르면 크게)
+// 고칠 면 하나 받기로 받은 면이면 그 앞뒤 면으로 가는 링크를 둔다(문맥 확인용, 새 창에 크게)
 function renderCtx(P){
   const box=$('ctxPages'), c=state.commonsCtx;
   if (!c || !state.file || state.file.srcPage!==c.page || !c.thumb){ box.hidden=true; box.innerHTML=''; return; }
   if (box.dataset.k===c.title+'|'+c.page){ box.hidden=false; return; }
   box.dataset.k=c.title+'|'+c.page; box.innerHTML='';
   const url=(pg,w)=>c.thumb.replace(/page\d+-\d+px/g,`page${pg}-${w}px`);
-  for (const [pg,lab] of [[c.page+1,'뒤 면'],[c.page-1,'앞 면']]){   // 옛 책은 오른쪽에서 왼쪽으로 넘기므로 앞 면을 오른쪽에
-    if (pg<1 || (c.n && pg>c.n)){ const d=document.createElement('div'); d.className='none'; d.textContent=`${lab}이 없어요.`; box.appendChild(d); continue; }
-    const fg=document.createElement('figure'), a=document.createElement('a'), im=document.createElement('img');
-    a.href=url(pg,1920); a.target='_blank'; a.rel='noopener'; a.title=`${c.name} ${pg}쪽을 크게 봅니다`;
-    im.src=url(pg,960);   /* 위키미디어는 정해진 너비(500·960·1280·1920 등)만 내준다. 800은 400 오류(2026-12-25) */ im.loading='lazy'; im.alt=`${c.name} ${pg}쪽 (${lab})`; a.appendChild(im);
-    const cap=document.createElement('figcaption'); cap.innerHTML=`<span>${lab} · ${pg}쪽</span><span>누르면 크게</span>`;
-    fg.append(cap,a); box.appendChild(fg);
+  for (const [pg,lab] of [[c.page-1,'앞 면'],[c.page+1,'뒤 면']]){   // 그림 없이 글씨 링크로만, 앞 면을 왼쪽에(저장소 주인이 정함, 2026-12-25)
+    if (pg<1 || (c.n && pg>c.n)){ const d=document.createElement('span'); d.className='none'; d.textContent=`${lab}이 없어요.`; box.appendChild(d); continue; }
+    const a=document.createElement('a'); a.href=url(pg,1920); a.target='_blank'; a.rel='noopener'; a.title='새 창에 크게 엽니다'; a.textContent=`${c.name} ${pg}쪽 (${lab})`; box.appendChild(a);
   }
   const bk=document.createElement('button'); bk.type='button'; bk.className='book'; bk.textContent='이 작품 통째로 받아 이어서 고치기';
   bk.title='이 책의 PDF를 받아 한 면씩 읽기로 엽니다'; bk.onclick=()=>openCommonsBook(c.title, c.name); box.appendChild(bk);
