@@ -149,10 +149,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .facs svg :is(rect,polygon){fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 .facs svg .c0{stroke:var(--box)} .facs svg .c1{stroke:var(--box2)}
 .facs svg :is(rect,polygon).on{fill:var(--accent-soft);stroke-width:3}
-.facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:none;stroke:none} .facs svg .curch line{stroke:var(--curch);vector-effect:non-scaling-stroke;stroke-linecap:round}
-.facs svg .curch .halo{stroke:#fff;opacity:.9}   /* 획과 행 구분선에 묻히지 않게 흰 테두리를 두른다(2026-12-25) */
-.facs svg .curch .ln{stroke-width:4;animation:curpulse 1.2s ease-in-out infinite} .facs svg .curch .ln.halo{stroke-width:7;animation:none}
-.facs svg .curch .tri{fill:var(--curch);stroke:#fff;stroke-width:1.5;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke} .facs svg .curch .bar{stroke-width:4} .facs svg .curch .bar.halo{stroke-width:7}
+.facs svg .curch{pointer-events:none} .facs svg .curch rect{fill:none;stroke:none}
+/* 원문 사진의 커서: 줄은 긋지 않고 글자 왼쪽에서 깜빡이는 화살표만(저장소 주인이 정함, 2026-12-27). 획에 묻히지 않게 흰 테두리를 두른다 */
+.facs svg .curch .tri{fill:var(--curch);stroke:#fff;stroke-width:2;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke;animation:curpulse 1.1s ease-in-out infinite}
 .facs svg text{font:600 26px var(--f-mono);fill:var(--box);paint-order:stroke;stroke:var(--surface);stroke-width:6px;text-anchor:middle;pointer-events:none}
 .facs .none{padding:40px 16px;text-align:center;color:var(--muted)}
 /* 돋보기: 원문 사진의 한 자리를 크게(2~6배) */
@@ -226,8 +225,8 @@ html{scroll-padding:80px 0 calc(var(--stepH,0px) + 80px)}   /* 옛한글 자판�
 .vert .tx .caret::after{left:50%;top:-1px;width:1.2em;height:0;transform:translateX(-50%);border-left:0;border-top:2px solid var(--accent)}
 .tx .caret.comp::after{animation:none}
 @keyframes blink{50%{opacity:0}}
-@keyframes curpulse{50%{opacity:.45}}   /* 원문 사진의 커서: 완전히 꺼지지 않게 */
-@media (prefers-reduced-motion:reduce){.tx .caret::after,.facs svg .curch .ln{animation:none}}
+@keyframes curpulse{50%{opacity:.15}}   /* 원문 사진의 화살표: 자리를 놓치지 않게 아주 꺼지지는 않는다 */
+@media (prefers-reduced-motion:reduce){.tx .caret::after,.facs svg .curch .tri{animation:none}}
 .linetools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;padding:10px 14px 14px;border-top:1px dashed var(--line)}
 .linetools .note{flex:1 1 280px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
 .kk{display:inline-flex;align-items:center;gap:3px;margin:2px 12px 2px 0;white-space:nowrap;font-family:var(--f-ui,inherit);color:var(--ink)} .kk b{font-family:var(--f-old);font-size:1.3rem;line-height:1;min-width:1.3em;text-align:center;font-weight:600}.kk kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
@@ -2396,11 +2395,10 @@ function drawCur(){
   let xl=a, xr=b; if (sk){ const m=sk[0]+(sk[1]-sk[0])*(t+d)/2; xl=m-sk[2]; xr=m+sk[2]; }
   if (sd && at.xv){ const xm=xl+(xr-xl)*at.xv; if (sd===1) xl=xm; else xr=xm; }
   if (!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','curch'); }
-  const two=s=>`<line ${s.replace('class="','class="halo ')}/><line ${s}/>`;   // 흰 테두리를 먼저 깔고 그 위에 그린다
-  const px=P.W/(svg.getBoundingClientRect().width||P.W), tx=Math.min(xr+px, P.W-12*px);   // px: 화면 1픽셀. 세모는 사진을 키워도 같은 크기로 그린다
-  const xg=xr+(b-a)*0.12, yt=y0+t*H, yb=y0+d*H, yl=end?yb:yt;
-  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/>`+two(`class="ln" x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}"`)+
-    (j>i+1 ? two(`class="bar" x1="${xg}" x2="${xg}" y1="${yt}" y2="${yb}"`) : end ? '' : `<path class="tri" d="M${tx} ${(yt+yb)/2}l${11*px} ${-7*px}v${14*px}z"/>`);   // 원문을 가리지 않게: 글자 사이에 깜빡이는 줄, 행 오른쪽 가장자리에 그 글자를 가리키는 세모(여러 글자를 골랐으면 세로줄)
+  const px=P.W/(svg.getBoundingClientRect().width||P.W), tx=Math.max(xl-px, 14*px), yt=y0+t*H, yb=y0+d*H;   // px: 화면 1픽셀. 화살표는 사진을 키워도 같은 크기로 그린다
+  const tri=y=>`<path class="tri" d="M${tx} ${y}l${-13*px} ${-8*px}v${16*px}z"/>`, ch=(yb-yt)/(j-i);
+  g.innerHTML=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yb-yt}"/>`+
+    (j>i+1 ? tri(yt+ch/2)+tri(yb-ch/2) : tri(end?yb:(yt+yb)/2));   // 여러 글자를 골랐으면 첫 글자와 끝 글자에 하나씩, 행 끝이면 마지막 글자 아래
   g.dataset.at=(k+1)+'/'+(i+1); svg.appendChild(g);
   const f=$('facs'), key=k+'/'+i; if (ZOOM>1 && drawCur.last!==key){ const r=g.getBoundingClientRect(), v=f.getBoundingClientRect();   // 키운 사진에서는 글자가 보이게 옮긴다
     if (r.top<v.top+20 || r.bottom>v.bottom-20) f.scrollTop+=r.top-v.top-f.clientHeight/2; if (r.left<v.left || r.right>v.right) f.scrollLeft+=r.left-v.left-f.clientWidth/2; }
