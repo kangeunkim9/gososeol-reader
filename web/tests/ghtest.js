@@ -5,7 +5,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]); if(u.endsWith('/'))u+='index.html'; const f=path.join(root,u); if(!fs.existsSync(f)){r.writeHead(404);return r.end();} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8779, async()=>{
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1300,height:900}}); p.on('pageerror',e=>console.log('pageerror',e.message)); p.on('console',m=>{if(m.type()==='error')console.log('console',m.text())});
   if(fs.existsSync('ort.wasm.min.js')) await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:'ort.wasm.min.js',contentType:'text/javascript'})); await p.route('https://fonts.**',r=>r.abort());
-  await p.goto('http://localhost:8779/'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8779/?sample='+(process.env.SAMPLE||0)+''); await p.waitForTimeout(1500);
   console.log(await p.evaluate(()=>({mode:document.compatMode, lmVisible:!!document.querySelector('label.lmonly').offsetParent, lmChecked:document.getElementById('lm').checked, gh:!!document.querySelector('.ghonly').offsetParent, save:!document.getElementById('saveJson').hidden, lines:state.pages[0]&&state.pages[0].lines.length})));
   await p.screenshot({path:'/tmp/gh_rest.png'});
   await p.click('#trySample'); await p.waitForFunction(()=>state.running,null,{timeout:10000});

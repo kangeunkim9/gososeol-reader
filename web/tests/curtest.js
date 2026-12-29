@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1400,height:1000}}); let bad=0; const ck=(n,v)=>{ console.log(v?'통과':'실패',n); if(!v) bad++; };
   p.on('pageerror',e=>{ console.log('pageerror',e.message); bad++; }); p.on('console',m=>{ if (/커서 표시/.test(m.text())){ console.log(m.text()); bad++; } });
   await p.route(/goatcounter|gc\.zgo|script\.google/, r=>r.abort());
-  await p.goto('http://localhost:8785/?cpu'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8785/?cpu&sample='+(process.env.SAMPLE||0)+''); await p.waitForTimeout(1500);
   if (img){ if (kind) await p.evaluate(()=>{ const r=document.querySelector('input[name=kind][value=pilsa]'); r.checked=true; r.dispatchEvent(new Event('change')); });
     await p.setInputFiles('#file', img); await p.waitForTimeout(1500); if (!(await p.evaluate(()=>state.running))) await p.click('#go').catch(()=>{}); }
   else await p.click('#trySample');

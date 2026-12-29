@@ -15,7 +15,7 @@ srv.listen(PORT, async()=>{
     p.on('pageerror',e=>errs.push(e.message));
     if (ORT) await p.route(/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\/(.*)$/, r=>{ const f=path.join(ORT, r.request().url().split('/dist/')[1].split('?')[0]); fs.existsSync(f)? r.fulfill({path:f, contentType:f.endsWith('.wasm')?'application/wasm':'text/javascript'}) : r.abort(); });
     await p.route(/goatcounter|gc\.zgo|script\.google/, r=>r.abort());   // 방문 집계·학습 자료 창구는 부르지 않는다
-    await p.goto(`http://localhost:${PORT}/`); await p.waitForTimeout(1500);
+    await p.goto(`http://localhost:${PORT}/?sample=${process.env.SAMPLE||0}`); await p.waitForTimeout(1500);
     await p.click('#trySample');
     await p.waitForFunction(()=>state.running, null, {timeout:60000});   // 서버가 안 깨어 있으면 미리 읽어 둔 결과를 먼저 보여 주므로, 실제 판독이 시작될 때까지 기다린다
     await p.waitForFunction(()=>!state.running && state.pages.length && state.pages[0].lines.length, null, {timeout:300000});

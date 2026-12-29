@@ -13,7 +13,7 @@ srv.listen(PORT, async()=>{
     if (ORT) await p.route(/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\/(.*)$/, r=>{ const f=path.join(ORT, r.request().url().split('/dist/')[1].split('?')[0]); fs.existsSync(f)? r.fulfill({path:f, contentType:f.endsWith('.wasm')?'application/wasm':'text/javascript'}) : r.abort(); });
     await p.route(/goatcounter|gc\.zgo/, r=>r.abort());
     await p.route(/script\.google/, r=>{ if (r.request().method()==='POST'){ sent=JSON.parse(r.request().postData()); return r.fulfill({contentType:'application/json', body:'{"ok":true,"id":"t"}'}); } r.fulfill({contentType:'application/json', body:'{"ok":true,"counts":{},"contributors":[]}'}); });
-    await p.goto(`http://localhost:${PORT}/`); await p.waitForTimeout(1500);
+    await p.goto(`http://localhost:${PORT}/?sample=${process.env.SAMPLE||0}`); await p.waitForTimeout(1500);
     await p.evaluate(()=>{ if (!CFG.inbox) CFG.inbox='https://script.google.com/macros/s/test/exec'; });
     await p.click('#trySample');
     await p.waitForFunction(()=>state.pages.length && state.pages[0].lines.length && state.pages[0].cols.length, null, {timeout:300000});
