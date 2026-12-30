@@ -1030,7 +1030,8 @@ async function readNotes(g, seg, k, eng, useLM, ab){
     const st=strips.filter(q=>q.y0>=y0+s-seg.w0 && q.y0<y0+e);   // 세 번째 줄(왼쪽 행에서 떼어 온 것)
     if (window.__noteDbg) window.__noteDbg.push({pg:state.pages.length, k, s, e, w0:Math.round(seg.w0), bw:x1-x0, R:[R.text,+R.conf.toFixed(3),R.n], L:[L.text,+L.conf.toFixed(3),L.n], W:[W.text,+W.conf.toFixed(3),W.n]});   // 시험용: 협주 판정 근거
     // 협주는 두 줄 다 글자가 있어야 한다. 흘림이 심한 행을 반으로 갈라 읽으면 한쪽이 비거나 한 글자뿐인데 확신도만 우연히 높게 나와 협주로 잘못 묶였다(홍계월전 103장본)
-    const both = R.text && L.text && R.n>=2 && L.n>=2;
+    // 두 줄을 합친 확신도만 보면 한쪽이 엉터리로 읽혀도 통째 확신도가 낮은 자리(먹 번짐·도장)에서 근소한 차이로 협주가 됐다(이춘풍전 국중본 2쪽). 진짜 협주는 두 줄 다 또렷이 읽힌다(조야기문 0.94 이상)
+    const both = R.text && L.text && R.n>=2 && L.n>=2 && Math.min(R.conf,L.conf)>=0.8;
     if (both && split>W.conf){
       for (const q of st){ split=(split*nn+q.conf*q.n)/(nn+q.n); nn+=q.n; txt+=q.text; }
       const nst=st.reduce((q,z)=>q+toksOf(z.text).length,0);   // 왼쪽 행에서 떼어 온 줄은 자리를 모르므로 왼쪽 줄 끝에 둔다

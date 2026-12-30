@@ -149,7 +149,7 @@ def run_model(E, crops):
     return out
 
 # ---- 협주(두 줄 잔글씨): 판독기 readNotes(page.src.html)와 같게 행 안에서 협주 구간을 찾아 오른쪽 줄·왼쪽 줄을 따로 읽는다 ----
-# 갈라 읽은 확신도가 통째로 읽은 것보다 높고 두 줄 다 2글자 넘게 읽힐 때만 협주로 본다. 판독기와 같이 협주 앞뒤 본문이 0.4 w0보다 짧으면 버린다.
+# 갈라 읽은 확신도가 통째로 읽은 것보다 높고 두 줄 다 2글자 넘게, 확신도 0.8 이상으로 읽힐 때만(12월 30일) 협주로 본다. 판독기와 같이 협주 앞뒤 본문이 0.4 w0보다 짧으면 버린다.
 # 다른 점: 판독기는 협주가 세 번째 줄로 넘쳐 왼쪽 행에 끼어 든 것(noteStrip)도 떼어 붙이는데 여기서는 아직 하지 않는다.
 # 갈라 읽을지는 첫 모델(EV_A)로 정하고, 두 모델 다 같은 조각을 읽는다. EV_NOTES=False면 예전처럼 행을 통째로 읽는다.
 EV_NOTES = globals().get('EV_NOTES', True)
@@ -181,7 +181,7 @@ def note_parts(im, box, w0, top):
     for s_, e_, xv in spans:
         R = _read1(EA, cr(x0 + xv + 3, x1, y0 + s_, y0 + e_)); L = _read1(EA, cr(x0, x0 + xv - 3, y0 + s_, y0 + e_)); W = _read1(EA, cr(x0, x1, y0 + s_, y0 + e_))
         split = (R[1] * R[2] + L[1] * L[2]) / max(1, R[2] + L[2])
-        if R[0] and L[0] and R[2] >= 2 and L[2] >= 2 and split > W[1]: keep.append((s_, e_, xv))
+        if R[0] and L[0] and R[2] >= 2 and L[2] >= 2 and min(R[1], L[1]) >= 0.8 and split > W[1]: keep.append((s_, e_, xv))
     if not keep: return None, spans
     parts, yy = [], 0
     for s_, e_, xv in keep:
