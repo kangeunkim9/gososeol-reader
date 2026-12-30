@@ -310,7 +310,7 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 .splines{list-style:none;margin:0;padding:0}
 .splines li .tx{display:block;font-family:var(--f-old);font-size:1.18rem;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere;outline:none;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:3em}
 .splines li .tx[role=textbox]{cursor:text;user-select:none;-webkit-user-select:none;white-space:pre-wrap}
-.spaced .spChk{display:block;margin-top:10px;font-size:.85rem}
+.spaced .spChk{display:block;margin-top:10px;font-size:.85rem} .spaced .spChk[hidden]{display:none}
 .spaced .spChk small{color:var(--muted)}
 .hjrow{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-top:1px solid var(--line);padding-top:8px}
 .hjrow[hidden]{display:none}
@@ -2860,7 +2860,8 @@ function spStatus(P){
   const box=document.querySelector('#spBody .spaced'); if (!box) return;
   if (P.spDone && P.spAuto==null) P.spAuto=spacedOf(P);   // 전에 저장한 결과·예시 면: 지금 띄어쓰기를 자동 결과로 본다
   const nf=P.spDone && !P.spBusy ? spFixCount(P) : 0;
-  box.querySelector('.spst').textContent = P.spBusy ? '띄어 쓰는 중…' : P.spErr ? '띄어쓰기 모델을 불러오지 못했어요' : P.spDone ? [P.spAdapted?`앞 면에서 고친 띄어쓰기 ${P.spAdapted}군데 반영`:'', nf?`띄어쓰기 고친 곳 ${nf}군데`:''].filter(Boolean).join(' · ') : '아직 띄어 쓰지 않았어요';
+  box.querySelector('.spst').textContent = P.spBusy ? '띄어 쓰는 중…' : P.spErr ? "띄어쓰기를 하지 못했어요. 인터넷 연결을 확인하고 '자동 띄어쓰기'를 눌러 주세요" : P.spDone ? [P.spAdapted?`앞 면에서 고친 띄어쓰기 ${P.spAdapted}군데 반영`:'', nf?`띄어쓰기 고친 곳 ${nf}군데`:''].filter(Boolean).join(' · ') : '아직 띄어 쓰지 않았어요';
+  box.querySelector('.spChk').hidden=!P.spDone;   // 아직 띄어 쓰지 않은 면은 띄어쓰기를 보내지 않으니 확인 칸도 감춘다
   const ck=box.querySelector('.spChk input'); if (ck) ck.checked=P.spChecked!==false;   // 기본은 확인함. 끈 면만 false로 남긴다
   box.querySelector('.spRe').textContent = P.spDone ? '다시 띄어쓰기' : '자동 띄어쓰기';
   box.querySelector('.spRe').disabled = !!P.spBusy;
@@ -2912,6 +2913,10 @@ window.addEventListener('keydown', e=>{
   if (at>=0 && at<real.length-1){ state.cur=real[at+1]; renderPages(); renderCurrent(); setMsg(`${plab(state.pages[state.cur])}로 왔어요`); }
 }, true);
 let SPACER=null;
+// 저장해 둔 띄어쓰기 파일이 상했을 수도 있으니, 실패하면 지우고 새로 받게 한다
+async function dropSpacer(){ if (SPACER) return; try { const c=await aopen(); if (c) for (const u of [CFG.spacer, CFG.spacerVocab]) await c.delete(akey(u)); } catch(e){} }
+// 인터넷이 다시 이어지면 보고 있는 면을 다시 띄어 쓴다
+window.addEventListener('online', ()=>{ const P=state.pages[state.cur]; if (P && P.spErr && !P.spDone){ P.spErr=null; spAuto(P); } });
 async function loadSpacer(){
   if (SPACER) return SPACER;
   ort.env.wasm.wasmPaths='./'; ort.env.wasm.numThreads=1; ort.env.wasm.proxy=false;
@@ -3054,9 +3059,12 @@ function spAdapt(P){
 async function spAuto(P, again){
   if (P.spBusy) return;
   P.spBusy=true; spStatus(P);
-  try { await spaceRun(P); P.spErr=null; }
-  catch(e){ console.warn('띄어쓰기 실패', e); P.spErr=e.message||String(e); }
-  finally { P.spBusy=false; }
+  // 띄어쓰기 파일을 받다가 끊기면 그 면이 붙여 쓴 채로 남았다. 몇 초 간격으로 세 번까지 다시 해 본다(2026-12-30)
+  for (let k=0;;k++){
+    try { await spaceRun(P); P.spErr=null; break; }
+    catch(e){ console.warn('띄어쓰기 실패', e); P.spErr=e.message||String(e); if (k>=2) break; await dropSpacer(); await new Promise(r=>setTimeout(r, 1500*(k+1))); }
+  }
+  P.spBusy=false;
   if (state.pages[state.cur]===P){ spStatus(P); spRefresh(); if (again && !P.spErr) setMsg(`${plab(P)}을 다시 띄어 썼어요.`); }
 }
 // 한자 자동 병기: 띄어쓴 글을 브라우저 저장소에 두고 새 창(hanja.html)에서 연다. 판독 화면(PDF·면 사진)은 그대로 둔다
