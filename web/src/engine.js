@@ -509,7 +509,8 @@ KP.inkRatio = function(g){
   const W=g.w, H=g.h, x0=Math.floor(W*0.15), x1=Math.floor(W*0.85), y0=Math.floor(H*0.15), y1=Math.floor(H*0.85), hist=new Int32Array(256);
   for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) hist[g.d[y*W+x]]++;
   const n=(x1-x0)*(y1-y0); let need=n>>1, med=0; for (;med<256;med++){ need-=hist[med]; if (need<0) break; }
-  let dk=0; for (let v=0; v<med-60; v++) dk+=hist[v];
+  const gap=Math.min(60, med*0.4);   // 어둡게 찍힌 사진은 종이도 어두워(중앙값 100 안팎) 60이나 차이 나지 않는다. 본문 면을 빈 면으로 넘기던 것(소부인전 국중본 8·50쪽, 12월 30일)
+  let dk=0; for (let v=0; v<med-gap; v++) dk+=hist[v];
   return n ? dk/n : 0;
 };
 // 두 쪽 사이 그림자: 위아래 여백(글이 없는 띠)에 가늘게 이어진 어두운 세로선을 near 근처(±span)에서 찾는다. 없으면 -1.
