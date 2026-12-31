@@ -79,6 +79,7 @@ for js in sorted(glob.glob(ROOT + '/7_보내준_면/**/*.json', recursive=True))
     try: d = json.load(open(js, encoding='utf-8'))
     except Exception: continue
     if not d.get('imageFile'): continue
+    if str(d.get('at', '')) > globals().get('SV_IN_UNTIL', '9'): _skip['마감 뒤에 온 것'] += 1; continue   # 학습 도중 새 면이 와도 이어서 할 수 있게(2026-12-31)
     w = why_excluded(d)
     if w: _skip[w] += 1; continue
     key = (str(d.get('src', '')), d.get('page'), d.get('side', ''))
@@ -88,6 +89,9 @@ for js in sorted(glob.glob(ROOT + '/7_보내준_면/**/*.json', recursive=True))
 print('보낸 면에서 뺀 것:', dict(_skip), flush=True)
 for js, d in sorted(_last.values(), key=lambda x: x[0]):
     try:
+        _nq = sum('□' in li.get('text', '') for li in d['lines']); d = fix_page(d)
+        if d is None: _skip['고치지 않고 보낸 면'] += 1; continue
+        _skip['□ 있는 행'] += _nq
         im = Image.open(os.path.join(os.path.dirname(js), d['imageFile'])).convert('L')
         cols = d['cols']; t, bt = int(d['t']), int(d['bt']); k = 0
         for li in d['lines']:
@@ -101,6 +105,7 @@ for js, d in sorted(_last.values(), key=lambda x: x[0]):
             INTR.append((fn + '.png', txt)); INSRC[fn + '.png'] = str(d.get('src', ''))
         nf += 1
     except Exception as e: print('건너뜀', os.path.basename(js), e)
+print('보낸 면에서 고르고 난 뒤 뺀 것:', {k: _skip[k] for k in ('마감 뒤에 온 것', '고치지 않고 보낸 면', '□ 있는 행')}, flush=True)
 print('고쳐 보낸 면', nf, '면 →', len(INTR), '행', flush=True)
 
 # ---------------- 3) AI허브 목판본: 춘향전은 학습으로, 심청전_04만 시험 ----------------

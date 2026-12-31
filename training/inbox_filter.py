@@ -29,3 +29,28 @@ def why_excluded(d):
         if k in s: return '검증 작품: ' + v
     if '금향' in s: return '검증 작품: 금향정기'
     return None
+
+# 보낸 면에서 학습 전에 바로잡거나 뺄 행(2026-12-31). (소장처 번호, 쪽, 면): {행: (보낸 글, 고칠 글)} 이고, 값이 None이면 그 행을 빼고, 행 자리에 '*'면 면 전체를 뺀다.
+# FIX_UNTIL 뒤에 다시 고쳐 보낸 면에는 손대지 않는다.
+FIX_UNTIL = '2026-12-31T08:10'
+FIX = {
+    ('00047969838', 49, ''): {1: ('□□불급', '앙망불급')},   # 저장소 주인 확인
+    ('00047982794', 8, ''): {5: ('□오', 'ᄉᆞ오')},           # 저장소 주인 확인
+    ('00047969839', 76, ''): {14: None},                     # 사진 끝에서 잘린 행
+    ('00047982807', 95, ''): '*', ('00047982807', 96, ''): '*', ('00047982807', 101, ''): '*',   # 고친 글자 없이 잇달아 보낸 면(95·101쪽은 틀린 글자가 남아 있는 것을 확인, 96쪽은 확인 전)
+}
+def fix_page(d):
+    """보낸 면을 바로잡아 돌려준다. 면 전체를 뺄 때는 None. □(사람도 못 읽은 글자)가 있는 행은 빼서 모델이 □를 글자로 배우지 않게 한다"""
+    n = unicodedata.normalize; s = n('NFC', str(d.get('src', '')) + ' ' + str(d.get('commons', '')))
+    if str(d.get('at', '')) < FIX_UNTIL:
+        for (c, p, side), w in FIX.items():
+            if c not in s or d.get('page') != p or (d.get('side') or '') != side: continue
+            if w == '*': return None
+            for i, v in w.items():
+                if i > len(d['lines']): continue
+                li = d['lines'][i - 1]
+                if v is None: li['text'] = ''
+                else: li['text'] = n('NFC', li.get('text', '')).replace(n('NFC', v[0]), n('NFC', v[1]))
+    for li in d['lines']:
+        if '□' in li.get('text', ''): li['text'] = ''   # 글이 비면 그 행은 학습에서 빠지고, 행 자리(cols) 차례는 그대로다
+    return d
