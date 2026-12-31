@@ -159,7 +159,7 @@ for p_, t_ in INTR: INB_.setdefault(INSRC.get(p_, ''), []).append((p_, t_))
 def in_sample(): return [x for _ in range(REP_IN) for v in INB_.values() for x in (random.sample(v, IN_CAP) if len(v) > IN_CAP else v)]
 NIN = REP_IN * sum(min(len(v), IN_CAP) for v in INB_.values())
 print(f'보낸 면 행 {len(INTR)}행, {len(INB_)}작품 → 에폭마다 {NIN}행(x{REP_IN}, 작품당 한 번에 {IN_CAP}행까지) / 경판 {NKP}행 x{REP_K}', flush=True)
-gc.collect(); torch.cuda.empty_cache(); n_oom = n_split = 0
+gc.collect(); torch.cuda.empty_cache(); n_oom = n_split = n_nan = 0
 per = REP_K * NKP + NIN + REP_BOOK * NBK + NAH + NPS; steps = EP * (per // BS)
 opt = torch.optim.AdamW(svm.parameters(), lr=LR, weight_decay=0.05)
 sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=steps, pct_start=0.05)
@@ -202,7 +202,9 @@ for ep in range(ep0, EP + 1):
         if ls is None:
             n_oom += 1; print('  나눠도 메모리가 모자라 건너뛴 묶음', n_oom, flush=True); continue
         if sch.last_epoch + 1 < steps: sch.step()
+        if ls != ls or ls == float('inf'): n_nan += 1; print('  손실값이 이상해 뺀 묶음', n_nan, flush=True) if n_nan % 20 == 1 else None; assert n_nan < 300, '손실값이 자꾸 깨져서 멈춥니다'; continue
         tot += ls; n += 1
+        if n in (100, 300): r_ = (time.time() - t0) / n; print(f'  속도: 한 걸음 {r_:.2f}초, 이 에폭 남은 시간 약 {r_*(left-n)/60:.0f}분, 학습 전체 남은 시간 약 {r_*(left-n+(EP-ep)*(per//BS))/60:.0f}분 (나눠 배운 묶음 {n_split})', flush=True)
         if n % 1000 == 0: print(f'  {ep}에폭 {n + skip}걸음 loss {tot/n:.3f} {time.time()-t0:.0f}s (나눠 배운 묶음 {n_split})', flush=True)
         if CK_EVERY and n % CK_EVERY == 0:
             torch.save({'state': svm.state_dict(), 'opt': opt.state_dict(), 'sch': sch.state_dict(), 'ep': ep, 'mid': n + skip, 'best': best, 'log': logs, 'chars': CH, 'per': per, 'bs': BS}, CKP + '.tmp')
