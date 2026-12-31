@@ -159,7 +159,7 @@ for p_, t_ in INTR: INB_.setdefault(INSRC.get(p_, ''), []).append((p_, t_))
 def in_sample(): return [x for _ in range(REP_IN) for v in INB_.values() for x in (random.sample(v, IN_CAP) if len(v) > IN_CAP else v)]
 NIN = REP_IN * sum(min(len(v), IN_CAP) for v in INB_.values())
 print(f'보낸 면 행 {len(INTR)}행, {len(INB_)}작품 → 에폭마다 {NIN}행(x{REP_IN}, 작품당 한 번에 {IN_CAP}행까지) / 경판 {NKP}행 x{REP_K}', flush=True)
-gc.collect(); torch.cuda.empty_cache(); n_oom = 0
+gc.collect(); torch.cuda.empty_cache(); n_oom = n_split = 0
 per = REP_K * NKP + NIN + REP_BOOK * NBK + NAH + NPS; steps = EP * (per // BS)
 opt = torch.optim.AdamW(svm.parameters(), lr=LR, weight_decay=0.05)
 sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=steps, pct_start=0.05)
@@ -168,11 +168,22 @@ CKP = ROOT + f'/1_모델/ckpt_svtrv2_{SV_TAG}.pt'; SAVES = ROOT + f'/1_모델/sv
 CK_EVERY = int(globals().get('SV_CKPT_STEPS', 500))   # 에폭 중간에도 이만큼마다 이어 하기 파일을 남긴다(Colab이 끊겨도 이어서 하도록, 2026-12-16)
 if os.path.exists(CKP):
     c0 = torch.load(CKP, map_location=DEV, weights_only=False)
-    if c0.get('per') == per and c0.get('chars') == CH:
+    if c0.get('bs') != BS: print('묶음 크기가 달라(그래픽 카드가 바뀜) 처음부터 다시 배웁니다', flush=True)   # 걸음 수와 학습 속도 계획이 어긋난다
+    elif c0.get('per') == per and c0.get('chars') == CH:
         svm.load_state_dict(c0['state']); opt.load_state_dict(c0['opt']); sch.load_state_dict(c0['sch'])
         ep0 = c0['ep'] + 1; best = c0['best']; logs = c0['log']
         if c0.get('mid'): ep0 = c0['ep']; MID = c0['mid']   # 에폭 중간에 저장한 것(런타임이 끊겼을 때)
         print('이어서 학습:', ep0, '에폭부터', f"({MID}걸음 뒤부터)" if MID else '', flush=True)
+def train_step(x, tg, parts):
+    B_ = len(tg); w = -(-B_ // parts); ls = 0.0; opt.zero_grad()
+    for a in range(0, B_, w):
+        xx = x[a:a + w].to(DEV); tt = tg[a:a + w]
+        with torch.autocast('cuda', dtype=AMP): y = svm(xx)
+        lp = y.float().log_softmax(-1).permute(1, 0, 2)
+        loss = ctc(lp, torch.tensor(sum(tt, [])), torch.full((len(tt),), lp.shape[0], dtype=torch.long), torch.tensor([len(t) for t in tt])) * (len(tt) / B_)
+        scaler.scale(loss).backward(); ls += loss.item()
+    scaler.unscale_(opt); nn.utils.clip_grad_norm_(svm.parameters(), 5); scaler.step(opt); scaler.update()
+    return ls
 print(f'한 에폭 {per}행(필사본 {NPS}), {per // BS}걸음 x {EP}에폭', flush=True)
 for ep in range(ep0, EP + 1):
     tr = random.sample(KTR, NKP) * REP_K + in_sample() + book_sample() * REP_BOOK + random.sample(AHtr, NAH) + random.sample(PALL, NPS)
@@ -182,30 +193,26 @@ for ep in range(ep0, EP + 1):
     left = len(dl) - skip
     for bi, (x, tg) in enumerate(dl):
         if bi >= left: break
-        x = x.to(DEV)
-        try:
-            with torch.autocast('cuda', dtype=AMP):
-                y = svm(x)
-            lp = y.float().log_softmax(-1).permute(1, 0, 2)
-            tl = torch.tensor([len(t) for t in tg])
-            loss = ctc(lp, torch.tensor(sum(tg, [])), torch.full((len(tg),), lp.shape[0], dtype=torch.long), tl)
-            opt.zero_grad(); scaler.scale(loss).backward(); scaler.unscale_(opt); nn.utils.clip_grad_norm_(svm.parameters(), 5); scaler.step(opt); scaler.update()
-        except torch.OutOfMemoryError:   # 아주 긴 행이 몰린 묶음은 건너뛴다
-            del x; opt.zero_grad(set_to_none=True); y = lp = loss = None; gc.collect(); torch.cuda.empty_cache(); n_oom += 1
-            if n_oom % 10 == 1: print('  메모리 부족으로 건너뛴 묶음', n_oom, flush=True)
-            continue
+        ls = None
+        for parts in (1, 2, 4, 12):   # 메모리가 모자라면 묶음을 버리지 않고 나눠서 배운다(버리면 긴 행만 빠지게 된다, 2026-12-31)
+            try: ls = train_step(x, tg, parts); break
+            except torch.OutOfMemoryError: pass
+            opt.zero_grad(set_to_none=True); gc.collect(); torch.cuda.empty_cache()
+        if parts > 1: n_split += 1
+        if ls is None:
+            n_oom += 1; print('  나눠도 메모리가 모자라 건너뛴 묶음', n_oom, flush=True); continue
         if sch.last_epoch + 1 < steps: sch.step()
-        tot += loss.item(); n += 1
-        if n % 1000 == 0: print(f'  {ep}에폭 {n + skip}걸음 loss {tot/n:.3f} {time.time()-t0:.0f}s', flush=True)
+        tot += ls; n += 1
+        if n % 1000 == 0: print(f'  {ep}에폭 {n + skip}걸음 loss {tot/n:.3f} {time.time()-t0:.0f}s (나눠 배운 묶음 {n_split})', flush=True)
         if CK_EVERY and n % CK_EVERY == 0:
-            torch.save({'state': svm.state_dict(), 'opt': opt.state_dict(), 'sch': sch.state_dict(), 'ep': ep, 'mid': n + skip, 'best': best, 'log': logs, 'chars': CH, 'per': per}, CKP + '.tmp')
+            torch.save({'state': svm.state_dict(), 'opt': opt.state_dict(), 'sch': sch.state_dict(), 'ep': ep, 'mid': n + skip, 'best': best, 'log': logs, 'chars': CH, 'per': per, 'bs': BS}, CKP + '.tmp')
             os.replace(CKP + '.tmp', CKP)
     # 저장 기준: 경판 검증 + 필사본 오류율 합
     k, q = val_s(svm); sc = k + q; logs.append((ep, tot / n, k, q))
     if best is None or sc < best:
         print(f'  저장(경판+필사본 {sc*100:.2f}%)', flush=True)
         best = sc; torch.save({'state': svm.state_dict(), 'arch': arch, 'chars': CH, 'H': SH}, SAVES)
-    torch.save({'state': svm.state_dict(), 'opt': opt.state_dict(), 'sch': sch.state_dict(), 'ep': ep, 'best': best, 'log': logs, 'chars': CH, 'per': per}, CKP)
+    torch.save({'state': svm.state_dict(), 'opt': opt.state_dict(), 'sch': sch.state_dict(), 'ep': ep, 'best': best, 'log': logs, 'chars': CH, 'per': per, 'bs': BS}, CKP)
     print(f'epoch {ep}  loss {tot/n:.3f}  경판 검증 {k*100:.2f}%  필사본 {q*100:.2f}%  {time.time()-t0:.0f}s', flush=True)
 
 # ---------------- 5) 시험: v2(지금 사이트)와 나란히 ----------------

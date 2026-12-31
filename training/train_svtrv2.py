@@ -28,7 +28,7 @@ def _attn_fwd(self, x):          # 긴 행에서 메모리가 넘치지 않게 �
     x = F.scaled_dot_product_attention(q, k, v, dropout_p=self.attn_drop.p if self.training else 0.0, scale=self.scale)
     return self.proj_drop(self.proj(x.transpose(1, 2).reshape(B, N, self.dim)))
 _sv2.Attention.forward = _attn_fwd
-AMP = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+AMP = torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
 scaler = torch.cuda.amp.GradScaler(enabled=(AMP == torch.float16))
 
 # ---------------- 1) 중국어 SVTRv2 가중치 받기 ----------------
