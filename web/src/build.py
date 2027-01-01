@@ -14,7 +14,9 @@ def seo(name):
     path, title, desc = PAGES[name]; url = SITE + path
     s = (f'<meta name="description" content="{desc}"><link rel="canonical" href="{url}">'
          f'<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="옛한글 고소설 OCR">'
-         f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">')
+         f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">'
+         f'<meta property="og:image" content="{SITE}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="구운몽 원문과 고소설 OCR이 읽은 글">'
+         '<meta name="twitter:card" content="summary_large_image">')   # og.jpg: SNS·메신저에 주소를 붙이면 뜨는 그림(2027-01-01)
     if name == 'index.html':
         s += ''.join(f'<meta name="{k}" content="{v}">' for k, v in VERIFY.items() if v)
         s += '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'WebApplication', 'name': '옛한글 고소설 OCR',

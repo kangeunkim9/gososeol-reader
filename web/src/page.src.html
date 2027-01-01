@@ -466,7 +466,7 @@ p,li,dd,summary{text-wrap:pretty}
   <section class="teach" id="teach" hidden aria-label="고소설 OCR 함께 가르치기">
     <div class="thead">
       <h2>고소설 OCR을 함께 가르쳐 주세요</h2>
-      <p class="lead">내 자료가 없어도 국립중앙도서관 소장 고소설을 한 면씩 고쳐 보내며 고소설 OCR 학습을 도울 수 있어요. 내 자료는 아래에서 바로 읽으면 돼요.</p>
+      <p class="lead">내 자료가 없어도 국립중앙도서관 소장 고소설을 한 면씩 고쳐 보내며 고소설 OCR 학습을 도울 수 있어요. 내 자료는 위에 바로 올리면 돼요.</p>
       <button type="button" id="teachToggle" aria-expanded="false" aria-controls="teachBody">참여하기 ▾</button>
     </div>
     <div class="tbody" id="teachBody" hidden>
@@ -1053,7 +1053,7 @@ async function readNotes(g, seg, k, eng, useLM, ab){
 // 첫 화면 / 판독 화면 바꾸기. 읽기를 시작하면 판독 화면으로 가고, '← 처음 화면'으로 돌아가도 하던 작업은 그대로 남는다
 function setView(v){ document.body.classList.toggle('work', v==='work'); viewSync(); window.scrollTo(0,0); if (v==='work') autoZoom(state.pages[state.cur]); }
 function viewSync(){ const has=state.pages.length>0, name=state.name||(state.pages[0]&&state.pages[0].sample?'예시 면':'');
-  const wn=$('workName'); if (wn) wn.textContent=name; const hb=$('homeBack'); if (hb) hb.hidden=!(has && !document.body.classList.contains('work')); const bn=$('backWorkName'); if (bn) bn.textContent=name; }
+  const wn=$('workName'); if (wn) wn.textContent=name; const hb=$('homeBack'); if (hb) hb.hidden=!(has && !state.pages.every(p=>p.sample) && !document.body.classList.contains('work')); const bn=$('backWorkName'); if (bn) bn.textContent=name; }
 async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; const app=!!opt.append; if (!app) setView('work');
   if (!only && !app) gc('판독'+(state.kind==='pilsa'?'_필사본':state.kind==='wan'?'_완판':''));
   if (!state.file || state.running) return false;
