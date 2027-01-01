@@ -375,6 +375,10 @@ textarea.copybox{width:100%;height:120px;font:.85rem var(--f-old);border:1px sol
 body:not(.work) :is(#pages,#bench,.foot,#stepbar,#trainbar,#spaceBox,.workhead){display:none!important}
 body.work :is(.hero,.stats,.intake .drop,.intake #trySample,.teach){display:none!important}
 body.work .intake .opts{margin-top:0}
+/* 다른 자료를 여는 동안(첫 면이 나오기 전)에는 앞서 보던 면을 감춘다 */
+body.opening :is(#pages,#bench,.foot,#stepbar,#trainbar,#spaceBox){display:none!important}
+#opening{display:none;padding:72px 16px;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+body.work.opening #opening{display:block}
 .workhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .workhead b{font-size:1.15rem;font-weight:700;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
 .homeback{margin:-6px 0 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap} .homeback small{color:var(--muted)}
@@ -487,6 +491,7 @@ p,li,dd,summary{text-wrap:pretty}
   </section>
   <nav class="pages" id="pages" aria-label="쪽"></nav>
 
+  <p id="opening"></p>
   <section class="bench" id="bench">
     <div class="panel">
       <div class="ph"><h2 id="facsTitle">판본</h2><span class="sp"></span><small id="boxHint">틀을 누르면 그 행으로 가요</small><button type="button" id="boxBtn" aria-pressed="true" title="행을 어떻게 나눴는지 보여 주는 구분선을 켜고 끕니다">행 구분선 숨기기</button><button type="button" id="magBtn" aria-pressed="false" title="원문 사진 위에 마우스를 올리면(폰은 손가락으로 누른 채 움직이면) 그 자리를 크게 보여 줘요. 휠을 돌리면 배율이 바뀌어요">돋보기</button><span class="zoomCtl" role="group" aria-label="원문 사진 크기"><button type="button" id="zoomOut" title="원문 사진 작게" aria-label="원문 사진 작게">−</button><button type="button" id="zoomFit" title="화면에 맞추기"><span id="zoomPct">맞춤</span></button><button type="button" id="zoomIn" title="원문 사진 크게(Ctrl+휠로도 돼요)" aria-label="원문 사진 크게">+</button></span></div>
@@ -1052,8 +1057,10 @@ async function readNotes(g, seg, k, eng, useLM, ab){
 //      step 한 면씩 읽기(행마다 판독 확률을 남겨 두고, 다음 면으로 넘어갈 때 앞 면에서 고친 것을 반영해 다시 풂)
 // 첫 화면 / 판독 화면 바꾸기. 읽기를 시작하면 판독 화면으로 가고, '← 처음 화면'으로 돌아가도 하던 작업은 그대로 남는다
 function setView(v){ document.body.classList.toggle('work', v==='work'); viewSync(); window.scrollTo(0,0); if (v==='work') autoZoom(state.pages[state.cur]); }
-function viewSync(){ const has=state.pages.length>0, name=state.name||(state.pages[0]&&state.pages[0].sample?'예시 면':'');
+function viewSync(){ const has=state.pages.length>0, name=state.opening||state.name||(state.pages[0]&&state.pages[0].sample?'예시 면':'');
   const wn=$('workName'); if (wn) wn.textContent=name; const hb=$('homeBack'); if (hb) hb.hidden=!(has && !state.pages.every(p=>p.sample) && !document.body.classList.contains('work')); const bn=$('backWorkName'); if (bn) bn.textContent=name; }
+// 다른 자료를 여는 동안 앞서 보던 면(첫 방문이면 무작위 예시 면)이 보이면 잘못 누른 줄 안다. 첫 면이 나올 때까지 감추고 여는 자료의 이름을 보여 준다(2027-01-01)
+function setOpening(name){ state.opening=name||''; document.body.classList.toggle('opening', !!name); $('opening').textContent = name ? `「${name}」 여는 중이에요. 첫 면이 준비되면 여기에 나와요.` : ''; if (name) $('workName').textContent=name; }
 async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; const app=!!opt.append; if (!app) setView('work');
   if (!only && !app) gc('판독'+(state.kind==='pilsa'?'_필사본':state.kind==='wan'?'_완판':''));
   if (!state.file || state.running) return false;
@@ -1063,6 +1070,8 @@ async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; 
   if (!app) setBar(0); state.running=true; state.stop=false; state.bg=app; $('go').disabled=true; $('stop').hidden=false; $('stop').disabled=false;
   if (app) state.bgPrefix='다음 면 미리 읽는 중 · ';
   const prevPages = state.pages, prevName = state.name, runFile = state.file;
+  if (!app && !only){ const nm=state.file.srcName||state.file.name.replace(/\.[^.]+$/,''), P0=prevPages[0];
+    const same = P0 && (P0.sample ? !!state.file.isSample && P0.url===SAMPLE.url : state.fileKey===fnv(state.file.name+'|'+state.file.size)); if (!same) setOpening(nm); }
   // 다시 읽을 때 전에 고친 곳을 옮겨 붙일 옛 면: 한 쪽만 다시 읽으면 지금 면, '처음부터 다시'면 저장해 둔 결과
   const carryFrom = only ? prevPages.filter(p=>p.no===only) : (state.carry||[]);
   if (!app && !only) state.step = (opt.step || opt.bulk) ? state.step : null;
@@ -1204,7 +1213,8 @@ async function run(only, opt){ if (typeof only!=='number') only=0; opt=opt||{}; 
     console.error(e); state.bgPrefix=''; setMsg((app?'다음 면을 미리 읽지 못했습니다: ':'판독하지 못했습니다: ')+(e.message||e)+' 파일이 PDF·JPG·PNG인지 확인하고 다시 시도하세요.', true);
     if (app) state.pages.splice(nBefore);
     if (!state.pages.length){ state.pages=prevPages; state.name=prevName; renderAll(); }
-  } finally { state.running=false; state.bg=false; state.bgPrefix=''; if (state.eng) state.eng.LMx=null; state.pages.forEach(p=>delete p._bg);
+  } finally { if (state.opening){ setOpening(''); if (!ok) setView('home'); else viewSync(); }   // 첫 면이 나오기 전에 멈추거나 실패하면 처음 화면으로
+    state.running=false; state.bg=false; state.bgPrefix=''; if (state.eng) state.eng.LMx=null; state.pages.forEach(p=>delete p._bg);
     $('go').disabled=!state.file; $('stop').hidden=true; renderTrain(); renderStep();
     if (state.file!==runFile) setMsg(`읽던 파일을 멈췄습니다. 새로 고른 ${state.file.name}은 판독 시작을 누르면 읽습니다.`); }
   return ok;
@@ -1408,6 +1418,7 @@ function lineOfCol(P,c){ if (!P) return c; for (let i=0,n=0;i<P.lines.length;i++
 function renderCurrent(partial){
   renderTrain();
   const P=state.pages[state.cur]; const facs=$('facs'), body=$('textBody');
+  if (P && state.opening && !(state.running && P.sample)) setOpening('');   // 첫 면이 나왔다
   if (!P){ facs.innerHTML='<div class="none">아직 판독한 면이 없습니다.</div>'; body.innerHTML=''; $('spBody').innerHTML=''; $('spPanel').hidden=true; return; }
   const label = state.name ? `${state.name} · ${plab(P)}` : plab(P);
   const pn=partOf(state.commons,P.no); $('facsTitle').textContent='판본 · '+plab(P)+(pn?' · '+pn:''); $('textTitle').textContent='판독문 · '+plab(P);
@@ -3219,8 +3230,9 @@ function pickSample(){ const q=new URLSearchParams(location.search).get('sample'
   pickSample.last=SAMPLE.url; try { localStorage.setItem('bangakbon-reader:sample',SAMPLE.url); } catch(e){}
   return SAMPLE; }
 $('trySample').onclick=async()=>{ if (state.running || $('trySample').busy) return; const S=pickSample(); $('trySample').busy=true; setView('work'); try {
+  setKind(S.kind); showSample();   // 고른 예시 면을 바로 띄운다. 그러지 않으면 읽기 전까지 처음에 떠 있던 다른 예시 면이 보인다
   // 서버가 아직 깨지 않았으면 미리 읽어 둔 결과를 먼저 보여 주고, 서버가 깨면 실제로 다시 읽는다(2026-12-15)
-  if (useServer() && !serverWarm){ setKind(S.kind); showSample(); const pr=pingServer(), t0=serverPingAt;
+  if (useServer() && !serverWarm){ const pr=pingServer(), t0=serverPingAt;
     const tick=()=>{ const left=Math.ceil(WAKE_S-(performance.now()-t0)/1000); setMsg(`미리 읽어 둔 결과를 먼저 보여 드려요. 판독 서버가 깨면 이 면을 실제로 다시 읽을게요${left>0?` (약 ${left}초)`:''}.`); };
     tick(); const iv=setInterval(tick,1000); try { await pr; } finally { clearInterval(iv); } if (state.running) return; }
   const b=await (await fetch(S.url)).blob(); state.imp=null; setKind(S.kind); const sf=new File([b],`${S.name} ${S.no}쪽.jpg`,{type:'image/jpeg'}); sf.isSample=true; pick(sf); run(); } catch(e){ setMsg('예시 면을 불러오지 못했습니다.', true); } finally { $('trySample').busy=false; } }; $('stop').onclick=()=>{ state.stop=true; $('stop').disabled=true; setMsg('멈추는 중입니다. 지금 읽던 행까지만 마치고 멈춥니다…'); };
