@@ -96,6 +96,10 @@ def unrep(pre):
         else: o += p
     return o
 def lm_add(ctx, ch, alpha, beta): return REP if REP is not None and ch == '〃' else alpha * math.log(lmp(ctx, ch)) + beta
+# '일일은〃' -> '일〃은': engine.js의 KP.fixOrder와 똑같이 고친다(언어 모델 1.1.2, 2027-01-01)
+_RO = _re.compile(r'((?:[\u1100-\u115f\ua960-\ua97f]+[\u1160-\u11a7\ud7b0-\ud7c6]+[\u11a8-\u11ff\ud7cb-\ud7fb]*|[\uac00-\ud7a3](?![\u11a8-\u11ff\ud7cb-\ud7fb])))\1('
+    '이(?!〃(?:르|ᄅᆞ|러|로|스|시|셔|에|ᄯᅢ))|의(?!〃(?:논|론|심|복|원|혹))|은(?!〃(?:혜|근))|니(?!〃(?:르|ᄅᆞ|러))|히|는|ᄂᆞᆫ|ᄒᆞᆫ|을|를|ᄅᆞᆯ|로|와|라|러|믜|치|(?:르|ᄅᆞ|스|시)(?:니|되|나|면|며|ᄆᆡ))〃(?!〃)')
+def fix_order(s): return _RO.sub(r'\1〃\2', s) if REP is not None and '〃' in s else s
 def beam(lp, alpha=0.3, beta=1.0, Bw=10):
     beams = {'': [0.0, NEG]}
     for t in range(lp.shape[0]):
@@ -116,7 +120,7 @@ def beam(lp, alpha=0.3, beta=1.0, Bw=10):
                 else:
                     f = get(pre + ch); f[1] = lse(f[1], tot + lc + lm_add(ctx, ch, alpha, beta))
         beams = dict(sorted(nb.items(), key=lambda kv: -lse(*kv[1]))[:Bw])
-    return unicodedata.normalize('NFC', max(beams.items(), key=lambda kv: lse(*kv[1]))[0])
+    return fix_order(unicodedata.normalize('NFC', max(beams.items(), key=lambda kv: lse(*kv[1]))[0]))
 
 # ---------------- 4) 채점: 금향 KOHICO 전사와 통째로 맞춰 앞 절반(검증)·뒤 절반(시험) 오류를 따로 ----------------
 src10 = requests.get(RAWG + 'training/train_v10.py', timeout=60).text

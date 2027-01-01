@@ -450,6 +450,12 @@ function unrep(pre){
   let o=''; for (const p of pre.match(/〃+|[^〃]+/g)){ if (p[0]==='〃'){ const m=o.match(p.length>1?SYL2:SYL1); if (m) o+=m[0]; } else o+=p; }
   return o;
 }
+// 판독이 원문 '일〃은'을 옛 전사 자료의 버릇대로 '일일은〃'으로 적는 일이 가끔 있다. 겹친 글자 뒤가 조사·어미일 때만 '일〃은'으로 되돌린다(언어 모델 1.1.2, 2027-01-01).
+// '호호탕〃'(호호탕탕), '낭낭이〃르되'(낭낭이 이르되), '부부의〃논'(부부 의논)처럼 〃가 제자리일 수 있는 것은 두지 않고 건드리지 않는다. training/eval_lm_svtrv2.py의 fix_order와 똑같이 고친다
+const RSY='(?:[\\u1100-\\u115f\\ua960-\\ua97f]+[\\u1160-\\u11a7\\ud7b0-\\ud7c6]+[\\u11a8-\\u11ff\\ud7cb-\\ud7fb]*|[\\uac00-\\ud7a3](?![\\u11a8-\\u11ff\\ud7cb-\\ud7fb]))';
+const ROT='이(?!〃(?:르|ᄅᆞ|러|로|스|시|셔|에|ᄯᅢ))|의(?!〃(?:논|론|심|복|원|혹))|은(?!〃(?:혜|근))|니(?!〃(?:르|ᄅᆞ|러))|히|는|ᄂᆞᆫ|ᄒᆞᆫ|을|를|ᄅᆞᆯ|로|와|라|러|믜|치|(?:르|ᄅᆞ|스|시)(?:니|되|나|면|며|ᄆᆡ)';
+const ROR=new RegExp('('+RSY+')\\1('+ROT+')〃(?!〃)','g');
+KP.fixOrder = s => s.includes('〃') ? s.replace(ROR, '$1〃$2') : s;
 KP.beam = function(lp, T, C, chars, LM, alpha=0.3, beta=1.0, Bw=10){
   const thr=Math.log(1e-3), pad='^'.repeat(LM.N-1);
   let beams=new Map([['',[0.0,NEG]]]);
@@ -470,7 +476,7 @@ KP.beam = function(lp, T, C, chars, LM, alpha=0.3, beta=1.0, Bw=10){
     beams=new Map([...nb.entries()].map(([k,v])=>[k,v,lse(v[0],v[1])]).sort((a,b)=>b[2]-a[2]).slice(0,Bw).map(([k,v])=>[k,v]));
   }
   let bk='', bs=-Infinity; for (const [k,v] of beams){ const s=lse(v[0],v[1]); if (s>bs){ bs=s; bk=k; } }
-  return bk.normalize('NFC');
+  return KP.fixOrder(bk.normalize('NFC'));
 };
 KP.graphemes = function(s){
   try { return [...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(s)].length; } catch(e){ return s.length; }

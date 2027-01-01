@@ -109,7 +109,7 @@ def nbest(lp, alpha=0.3, beta=1.0, Bw=10):
         beams = dict(sorted(nb.items(), key=lambda kv: -lse(*kv[1]))[:Bw])
     out = {}
     for pre, sc in sorted(beams.items(), key=lambda kv: -lse(*kv[1])):
-        t = unicodedata.normalize('NFC', pre)
+        t = fix_order(unicodedata.normalize('NFC', pre))
         if t not in out: out[t] = lse(*sc)
     return list(out.items())
 ''', EA['G'])
