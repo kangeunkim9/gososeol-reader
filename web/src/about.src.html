@@ -124,7 +124,7 @@ p,li,dd,summary{text-wrap:pretty}
       <li>완판본 10종 가운데 3종은 옮겨 적은 글이 없어서, 고소설 OCR이 읽은 글을 연구자가 원문과 대조해 고친 것을 정답으로 썼어요. 이 3종을 빼면 3.1%예요.</li>
       <li>판독문은 <b>검토용 초벌</b>로 쓰고, 원문과 대조해 고쳐 주세요.</li>
     </ul>
-    <p class="note">판독 모델 1.2.0, 보정(언어 모델 1.1.1) 켬, 2026년 12월 25일에 잼. 판독 모델은 공개 글자 인식 모델 SVTRv2(OpenOCR)를 옛한글로 다시 학습시킨 것이에요.</p>
+    <p class="note">판독 모델 1.3.0, 보정(언어 모델 1.1.1) 켬, 2027년 1월 1일에 잼. 판독 모델은 공개 글자 인식 모델 SVTRv2(OpenOCR)를 옛한글로 다시 학습시킨 것이에요.</p>
   </section>
 
   <section id="data">
@@ -180,8 +180,9 @@ p,li,dd,summary{text-wrap:pretty}
 
   <section id="updates">
     <h2>업데이트 기록</h2>
-    <p>지금 쓰는 모델: <b>판독 1.2.0</b> · <b>언어(보정) 1.1.1</b> · <b>띄어쓰기 2.0.0</b></p>
+    <p>지금 쓰는 모델: <b>판독 1.3.0</b> · <b>언어(보정) 1.1.1</b> · <b>띄어쓰기 2.0.0</b></p>
     <ul class="log">
+      <li><time>1월 1일</time><span class="tag m">모델</span><p><b>판독 모델 1.3.0</b> 여러분이 고쳐 보내 주신 면과 필사본을 더 배웠어요. 필사본을 조금 더 잘 읽고, 경판본과 완판본은 그대로예요.</p></li>
       <li><time>12월 25일</time><span class="tag">화면</span><p><b>고치는 글자 표시</b> 판독문에서 고치는 자리를 원문 사진에서도 깜빡이는 주황색 화살표로 보여 줘요. 몇째 행 몇째 글자인지도 사진 위에 나와요. 노트북처럼 작은 화면에서는 원문 사진을 처음부터 키워서 보여 줘요.</p></li>
       <li><time>12월 25일</time><span class="tag m">모델</span><p><b>보정 1.1.1</b> 보정이 원문의 반복 부호 〃를 지우던 문제를 고쳤어요. ‘각〃’, ‘당〃’ 같은 표기가 더 잘 남아요.</p></li>
       <li><time>12월 23일</time><span class="tag m">모델</span><p><b>판독 모델 1.2.0과 보정 1.1.0</b> 학습을 더 하고, 판본마다 나눠 쓰던 보정 자료를 하나로 합쳤어요. 경판본·완판본·필사본 모두 조금씩 더 잘 읽어요.</p></li>
@@ -191,9 +192,8 @@ p,li,dd,summary{text-wrap:pretty}
       <li><time>12월 22일</time><span class="tag">화면</span><p><b>보내기 버튼 자리</b> 사진 한 장을 고칠 때도 학습용으로 보내기 버튼이 화면 아래에 있어요.</p></li>
       <li><time>12월 21일</time><span class="tag m">모델</span><p><b>띄어쓰기 모델 1.1.0</b> 고소설에 되풀이되는 상투 표현의 띄어쓰기를 한 가지로 맞춰 다시 학습했어요.</p></li>
       <li><time>12월 21일</time><span class="tag">화면</span><p><b>새 이름과 글꼴</b> 이름을 ‘옛한글 고소설 OCR’로 바꾸고, 옛한글 글꼴을 본명조로 바꿨어요. 키운 원문 사진은 마우스로 끌어 옮길 수 있어요.</p></li>
-      <li><time>12월 20일</time><span class="tag">화면</span><p><b>새 화면</b> 첫 화면과 판독 화면을 나누고 이 안내 쪽을 만들었어요. 문제 알리기에 보던 면과 화면 캡처를 붙일 수 있어요.</p></li>
     </ul>
-    <p class="note">2026년 기록이에요. 모델을 바꿀 때 잰 점수와 자세한 내용은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/CHANGELOG.md" target="_blank" rel="noopener">모델 버전 기록(GitHub)</a>에 있어요.</p>
+    <p class="note">2026년 12월부터의 기록이에요. 모델을 바꿀 때 잰 점수와 자세한 내용은 <a href="https://github.com/kangeunkim9/gososeol-reader/blob/main/CHANGELOG.md" target="_blank" rel="noopener">모델 버전 기록(GitHub)</a>에 있어요.</p>
   </section>
 
   <section id="team">
