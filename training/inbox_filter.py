@@ -28,6 +28,8 @@ def why_excluded(d):
     for k, v in VAL_CNTS.items():
         if k in s: return '검증 작품: ' + v
     if '금향' in s: return '검증 작품: 금향정기'
+    # 2027-01-02까지는 다음 면으로 넘어가면 저절로 보내졌다. 이용자가 모르고 보냈을 수 있는 개인 자료라 쓰지 않는다
+    if unicodedata.normalize('NFC', '이학사전 권지일_경북대본') in s and str(d.get('at', '')) < '2027-01-02T07:30': return '모르고 보냈을 수 있는 자료'
     return None
 
 # 보낸 면에서 학습 전에 바로잡거나 뺄 행(2026-12-31). (소장처 번호, 쪽, 면): {행: (보낸 글, 고칠 글)} 이고, 값이 None이면 그 행을 빼고, 행 자리에 '*'면 면 전체를 뺀다.
